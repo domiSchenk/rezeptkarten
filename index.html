@@ -662,8 +662,9 @@
     }
 
     .ing-divider {
-      block-size: 0.16cqi;
-      background: var(--card-line);
+      block-size: 0;
+      border-block-start: 1px solid var(--card-line);
+      background: transparent;
       margin-block: calc(0.42cqi * var(--front-scale));
       flex-shrink: 0;
     }
@@ -690,7 +691,7 @@
     .back-columns {
       flex: 1;
       display: grid;
-      grid-template-columns: 29% 0.18cqi 1fr;
+      grid-template-columns: 29% 1px 1fr;
       column-gap: 2.9cqi;
       min-block-size: 0;
       overflow: clip;
@@ -736,13 +737,17 @@
     }
 
     .back-ing-divider {
-      block-size: 0.15cqi;
-      background: var(--card-line);
+      block-size: 0;
+      border-block-start: 1px solid var(--card-line);
+      background: transparent;
       margin-block: calc(0.38cqi * var(--back-scale));
+      flex-shrink: 0;
     }
 
     .back-vdivider {
-      background: var(--card-line);
+      inline-size: 0;
+      border-inline-start: 1px solid var(--card-line);
+      background: transparent;
       align-self: stretch;
     }
 
@@ -766,7 +771,7 @@
       column-gap: 1.85cqi;
       align-items: start;
       padding-block: calc(1.3cqi * var(--back-scale));
-      border-block-end: 0.16cqi solid #e2d8c9;
+      border-block-end: 1px solid #e2d8c9;
     }
 
     .step-item:first-child {
@@ -1122,10 +1127,16 @@
       border-radius: 50%;
       background: var(--accent);
       color: #fff;
-      font-family: var(--font-serif);
-      font-size: 0.78rem;
-      display: grid;
-      place-items: center;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-size: 0.76rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
     }
 
     .checkbox-row {
@@ -1584,7 +1595,7 @@
       <div>
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <span class="version-pill" id="appVersion">v1.0.2</span>
+          <span class="version-pill" id="appVersion">v1.0.3</span>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -3578,7 +3589,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           if (item.divider) {
             iy += 0.35 * cqi * fScale;
             ctx.fillStyle = '#d6c8b6';
-            ctx.fillRect(x0 + 1.6 * cqi, iy, rightW - 3.2 * cqi, 0.16 * cqi);
+            ctx.fillRect(x0 + 1.6 * cqi, Math.round(iy), rightW - 3.2 * cqi, 2);
             iy += 0.85 * cqi * fScale;
             continue;
           }
@@ -3639,7 +3650,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
 
         // Vertical hairline divider
         ctx.fillStyle = '#d6c8b6';
-        ctx.fillRect(divX, y, 0.18 * cqi, colBottom - y);
+        ctx.fillRect(Math.round(divX), Math.round(y), 2, Math.round(colBottom - y));
 
         // Left column: Zutaten (ohne Menge)
         ctx.textBaseline = 'top';
@@ -3655,7 +3666,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           if (item.divider) {
             ly += 0.34 * cqi * bScale;
             ctx.fillStyle = '#d6c8b6';
-            ctx.fillRect(padX, ly, leftW, 0.15 * cqi);
+            ctx.fillRect(padX, Math.round(ly), leftW, 2);
             ly += 0.74 * cqi * bScale;
             continue;
           }
