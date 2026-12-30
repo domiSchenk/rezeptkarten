@@ -1,6 +1,6 @@
-# Rezeptkarten Studio (8 × 12 cm Querformat)
+# Rezeptkarten Studio (12 × 8 cm Querformat)
 
-100 % statische Web-App (kein Server nötig) für einheitliche Rezeptkarten im Format **8 × 12 cm Querformat** auf weissem Druckhintergrund – perfekt für **GitHub Pages**.
+100 % statische Web-App (kein Server nötig) für einheitliche Rezeptkarten im Format **12 × 8 cm Querformat** auf weissem Druckhintergrund – perfekt für **GitHub Pages**.
 
 Live-App: **https://domischenk.github.io/rezeptkarten/**
 
@@ -12,7 +12,7 @@ Live-App: **https://domischenk.github.io/rezeptkarten/**
   - Lege die `.md`-Datei im Ordner `recipes/` (und das Bild unter `recipes/images/`) ab und pushe ins Repo – die App lädt neue `.md`-Rezepte automatisch unter **«3. Rezepte»** und im Druckdialog!
 - **Druck & Export:**
   - **300 DPI PNG** (`1417 × 945 px`) für Vorder- & Rückseite
-  - **Drucken / PDF:** Einzelkarte 8 × 12 cm (2 Seiten), A4 Hochformat (Vorder- & Rückseite auf 1 Blatt), **A4 Hochformat 1×3 Duplexdruck (3 wählbare Rezepte)** oder **A4 Querformat 2×2 Duplexdruck (4 wählbare Rezepte)** mit Live-Reihenfolge-Vorschau und Schnittmarken.
+  - **Drucken / PDF:** Einzelkarte 12 × 8 cm (2 Seiten), A4 Hochformat (Vorder- & Rückseite auf 1 Blatt), **A4 Hochformat 1×3 Duplexdruck (3 wählbare Rezepte)** oder **A4 Querformat 2×2 Duplexdruck (4 wählbare Rezepte)** mit Live-Reihenfolge-Vorschau und Schnittmarken.
 - **Import ganz ohne Server:**
   1. **AI-Prompt & Query-Link** (für ChatGPT / Antigravity)
   2. **1-Klick Browser-Bookmarklet** (liest `schema.org/Recipe` direkt auf Fooby, Swissmilk, Betty Bossi, Migusto, Chefkoch usw. – **inkl. automatischer Erkennung & Umrechnung geänderter Portionen!**)
