@@ -728,6 +728,7 @@
       justify-content: flex-start;
       gap: calc(0.56cqi * var(--front-scale) * var(--front-scale));
       min-block-size: 0;
+      overflow: clip;
     }
 
     .ing-row {
@@ -790,19 +791,15 @@
       overflow: clip;
     }
 
+    /* Keep Zutaten & Zubereitung headings always identical and constant size */
     .back-col-heading {
-      margin: 0 0 calc(1.45cqi * var(--back-steps-scale));
+      margin: 0 0 1.45cqi;
       font-family: var(--font-serif);
-      font-size: calc(2.85cqi * var(--back-steps-scale));
+      font-size: 2.85cqi;
       font-weight: 600;
       line-height: 1.1;
       color: var(--card-ink);
       flex-shrink: 0;
-    }
-
-    .back-ingredients-col .back-col-heading {
-      margin-block-end: calc(1.45cqi * var(--back-ing-scale));
-      font-size: calc(2.85cqi * var(--back-ing-scale));
     }
 
     .back-ingredients-col {
@@ -864,6 +861,7 @@
       gap: 0;
       flex: 1;
       min-block-size: 0;
+      overflow: clip;
     }
 
     .step-item {
@@ -914,7 +912,7 @@
     .tip-banner {
       position: relative;
       margin-block-start: auto;
-      padding-block-start: calc(1.0cqi * var(--back-steps-scale));
+      padding-block-start: calc(0.9cqi * max(0.75, var(--back-steps-scale)));
       flex-shrink: 0;
     }
 
@@ -927,8 +925,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: calc(1.15cqi * var(--back-steps-scale)) 3.2cqi;
-      min-block-size: calc(5.2cqi * var(--back-steps-scale));
+      padding: calc(1.05cqi * max(0.78, var(--back-steps-scale))) 3.0cqi;
+      min-block-size: calc(5.0cqi * max(0.8, var(--back-steps-scale)));
     }
 
     .tip-brush-svg {
@@ -947,14 +945,14 @@
       align-items: baseline;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 1.1cqi;
+      gap: 0.95cqi;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.18;
     }
 
     .tip-label {
       font-family: var(--font-script);
-      font-size: calc(3.2cqi * var(--back-steps-scale));
+      font-size: calc(3.05cqi * max(0.82, var(--back-steps-scale)));
       font-weight: 600;
       font-style: italic;
       letter-spacing: 0.01em;
@@ -962,7 +960,7 @@
 
     .tip-text {
       font-family: var(--font-serif);
-      font-size: calc(2.05cqi * var(--back-steps-scale));
+      font-size: calc(1.98cqi * max(0.82, var(--back-steps-scale)));
       font-weight: 500;
     }
 
@@ -1500,10 +1498,8 @@
       left: -10000px;
       top: 0;
       width: 120mm;
-      height: 80mm;
       visibility: hidden;
       pointer-events: none;
-      overflow: hidden;
       z-index: -1;
     }
 
@@ -1715,7 +1711,7 @@
       <div>
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes anzeigen" aria-haspopup="dialog">v1.1.1</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes anzeigen" aria-haspopup="dialog">v1.1.2</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -3153,18 +3149,18 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           return;
         }
 
-        const minScale = 0.42;
+        const minScale = 0.52;
         const step = 0.02;
-        const margin = options.forPrint ? 3 : 1;
+        const buffer = options.forPrint ? 2 : 0;
         let shrunk = false;
 
         const overflowsBox = (container, innerEl) => {
           if (!container || container.clientHeight <= 0) return false;
-          if (container.scrollHeight > container.clientHeight - (margin > 1 ? 1 : 0) + 1) return true;
+          if (container.scrollHeight > container.clientHeight + 1) return true;
           if (innerEl && innerEl.lastElementChild) {
             const cRect = container.getBoundingClientRect();
             const lRect = innerEl.lastElementChild.getBoundingClientRect();
-            if (lRect.bottom > cRect.bottom - margin) return true;
+            if (lRect.bottom > cRect.bottom - buffer + 0.5) return true;
           }
           return false;
         };
@@ -3177,7 +3173,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           const frontContent = frontCardEl.querySelector('.card-front-content');
           while (fScale > minScale && (
             overflowsBox(ingBody, ingBody) ||
-            overflowsBox(frontContent, ingBody)
+            (frontContent && frontContent.scrollHeight > frontContent.clientHeight + 1)
           )) {
             fScale = +(fScale - step).toFixed(2);
             frontCardEl.style.setProperty('--front-scale', fScale);
@@ -3185,7 +3181,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           }
         }
 
-        // Back auto-fit: scale left Zutaten column and right Zubereitung column independently
+        // Back auto-fit: scale left Zutaten list and right Zubereitung steps independently (headings stay constant)
         if (backCardEl.clientWidth > 0 && backCardEl.clientHeight > 0) {
           const backIngCol = backCardEl.querySelector('.back-ingredients-col');
           const backIngList = backCardEl.querySelector('.back-ing-list');
@@ -3205,11 +3201,13 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           backCardEl.style.setProperty('--back-steps-scale', bsScale);
           const stepsOverflow = () => {
             if (!backStepsCol || backStepsCol.clientHeight <= 0) return false;
-            if (overflowsBox(backStepsCol, stepsList)) return true;
+            if (stepsList && overflowsBox(stepsList, stepsList)) return true;
+            if (backStepsCol.scrollHeight > backStepsCol.clientHeight + 1) return true;
             if (tipBanner && !tipBanner.hidden) {
               const cRect = backStepsCol.getBoundingClientRect();
               const tRect = tipBanner.getBoundingClientRect();
-              if (tRect.bottom > cRect.bottom - margin) return true;
+              // Note: tipBanner is bottom-pinned via margin-block-start: auto, so tRect.bottom === cRect.bottom is normal!
+              if (tRect.bottom > cRect.bottom + 1) return true;
             }
             return false;
           };
@@ -3831,14 +3829,14 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         ctx.fillStyle = '#d6c8b6';
         ctx.fillRect(Math.round(divX), Math.round(y), 2, Math.round(colBottom - y));
 
-        // Left column: Zutaten (ohne Menge)
+        // Left column: Zutaten (ohne Menge) — heading always constant size
         ctx.textBaseline = 'top';
         ctx.textAlign = 'left';
         ctx.fillStyle = '#231f1a';
-        ctx.font = `600 ${2.85 * cqi * biScale}px ${serif}`;
+        ctx.font = `600 ${2.85 * cqi}px ${serif}`;
         ctx.fillText('Zutaten', padX, y);
 
-        let ly = y + 4.0 * cqi * biScale;
+        let ly = y + 4.25 * cqi;
         const backIngSize = 1.96 * cqi * biScale;
         const backItems = getBackIngredientsList(recipe);
         for (const item of backItems) {
@@ -3865,12 +3863,12 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           ly += Math.max(1, lines.length) * backIngSize * 1.2 + 0.68 * cqi * biScale * biScale;
         }
 
-        // Right column: Zubereitung
+        // Right column: Zubereitung — heading always constant size matching Zutaten
         ctx.fillStyle = '#231f1a';
-        ctx.font = `600 ${2.85 * cqi * bScale}px ${serif}`;
+        ctx.font = `600 ${2.85 * cqi}px ${serif}`;
         ctx.fillText('Zubereitung', rightX, y);
 
-        let ry = y + 4.1 * cqi * bScale;
+        let ry = y + 4.25 * cqi;
         const badgeD = 3.75 * cqi * bScale;
         const stepSize = 2.02 * cqi * bScale;
         const textX = rightX + badgeD + 1.85 * cqi;
@@ -4683,6 +4681,15 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
 
         // Release Notes dialog
         const RELEASE_NOTES = [
+          {
+            version: 'v1.1.2',
+            kind: 'Patch',
+            title: 'Fix für Textgrösse mit Tipp-Banner & einheitliche Rückseiten-Titel',
+            changes: [
+              'Fehler behoben, bei dem ein aktives Tipp-Banner die «Zubereitung»-Schritte stark verkleinert hat.',
+              'Die Überschriften «Zutaten» und «Zubereitung» auf der Rückseite bleiben jetzt immer exakt gleich gross – nur der Text darunter passt sich bei langen Rezepten an.'
+            ]
+          },
           {
             version: 'v1.1.1',
             kind: 'Patch',
