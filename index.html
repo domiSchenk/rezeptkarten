@@ -448,8 +448,21 @@
       cursor: pointer;
     }
 
+    .card-photo-pane.has-photo {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .card-photo-pane.is-dragging {
+      cursor: grabbing;
+    }
+
     .card-photo-pane:hover .photo-hover-hint {
       opacity: 1;
+    }
+
+    .card-photo-pane.is-dragging .photo-hover-hint {
+      opacity: 0;
     }
 
     .card-photo-pane.drag-over {
@@ -461,8 +474,11 @@
       inline-size: 100%;
       block-size: 100%;
       object-fit: cover;
-      transform-origin: center center;
+      transform-origin: 50% 50%;
       will-change: transform;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .photo-empty {
@@ -483,15 +499,16 @@
       position: absolute;
       inset-inline: 2.8cqi;
       inset-block-end: 2.8cqi;
-      background: rgba(34, 30, 26, 0.72);
+      background: rgba(34, 30, 26, 0.74);
       color: #fff;
-      font-size: 1.85cqi;
-      padding: 0.9cqi 1.6cqi;
+      font-size: 1.75cqi;
+      padding: 0.85cqi 1.5cqi;
       border-radius: 999px;
       text-align: center;
       opacity: 0;
       transition: opacity 160ms ease;
       pointer-events: none;
+      z-index: 3;
     }
 
     /* Crisp white editorial frame over photo (matching reference) */
@@ -559,22 +576,20 @@
       display: flex;
       flex-direction: column;
       min-block-size: 0;
-      border-radius: 1.3cqi;
       overflow: clip;
-      border: 0.16cqi solid #efe7dc;
-    }
-
-    .recipe-card.minimal-ink .ingredients-card-box {
-      border-color: #e6ddd0;
+      border: none;
     }
 
     .ingredients-header {
       background: var(--card-sand);
+      border-radius: 1.2cqi;
       padding: 1.45cqi 2.1cqi 1.35cqi;
       flex-shrink: 0;
     }
 
     .recipe-card.minimal-ink .ingredients-header {
+      border-radius: 0;
+      padding-inline: 0.4cqi;
       border-block-end: 0.18cqi solid var(--card-line);
     }
 
@@ -597,7 +612,7 @@
     .ingredients-body {
       flex: 1;
       background: #ffffff;
-      padding: 1.5cqi 2cqi 1.4cqi;
+      padding: 1.5cqi 1.6cqi 1.2cqi;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
@@ -635,7 +650,7 @@
       flex-shrink: 0;
     }
 
-    /* --- BACK CARD --- */
+    /* --- BACK CARD (no recipe title header for maximum space & clarity) --- */
     .card-frame-back {
       position: absolute;
       inset: 2.1cqi;
@@ -648,56 +663,25 @@
       position: absolute;
       inset: 0;
       background: #ffffff;
-      padding: 3.6cqi 4.3cqi 3.5cqi;
+      padding: 4.1cqi 4.4cqi 3.8cqi;
       display: flex;
       flex-direction: column;
       min-block-size: 0;
-    }
-
-    .back-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 2cqi;
-      flex-shrink: 0;
-    }
-
-    .back-title {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-weight: 600;
-      font-size: calc(3.0cqi * var(--back-scale));
-      color: var(--card-ink);
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-    }
-
-    .back-servings {
-      font-size: calc(1.75cqi * var(--back-scale));
-      color: #847563;
-      white-space: nowrap;
-    }
-
-    .back-rule {
-      block-size: 0.2cqi;
-      background: var(--card-accent);
-      margin-block: 1.2cqi 2.1cqi;
-      flex-shrink: 0;
     }
 
     .back-columns {
       flex: 1;
       display: grid;
       grid-template-columns: 29% 0.18cqi 1fr;
-      column-gap: 2.8cqi;
+      column-gap: 2.9cqi;
       min-block-size: 0;
       overflow: clip;
     }
 
     .back-col-heading {
-      margin: 0 0 1.45cqi;
+      margin: 0 0 1.55cqi;
       font-family: var(--font-serif);
-      font-size: calc(2.7cqi * var(--back-scale));
+      font-size: calc(2.85cqi * var(--back-scale));
       font-weight: 600;
       line-height: 1.1;
       color: var(--card-ink);
@@ -712,11 +696,11 @@
     .back-ing-list {
       display: flex;
       flex-direction: column;
-      gap: calc(0.68cqi * var(--back-scale));
+      gap: calc(0.74cqi * var(--back-scale));
     }
 
     .back-ing-item {
-      font-size: calc(1.92cqi * var(--back-scale));
+      font-size: calc(1.96cqi * var(--back-scale));
       line-height: 1.24;
       color: var(--card-ink-soft);
       display: flex;
@@ -736,7 +720,7 @@
     .back-ing-divider {
       block-size: 0.15cqi;
       background: var(--card-line);
-      margin-block: calc(0.35cqi * var(--back-scale));
+      margin-block: calc(0.38cqi * var(--back-scale));
     }
 
     .back-vdivider {
@@ -760,15 +744,15 @@
 
     .step-item {
       display: grid;
-      grid-template-columns: calc(3.65cqi * var(--back-scale)) 1fr;
+      grid-template-columns: calc(3.75cqi * var(--back-scale)) 1fr;
       column-gap: 1.85cqi;
       align-items: start;
-      padding-block: calc(1.25cqi * var(--back-scale));
+      padding-block: calc(1.3cqi * var(--back-scale));
       border-block-end: 0.16cqi solid #e2d8c9;
     }
 
     .step-item:first-child {
-      padding-block-start: 0.2cqi;
+      padding-block-start: 0.15cqi;
     }
 
     .step-item:last-child {
@@ -777,24 +761,27 @@
     }
 
     .step-badge {
-      inline-size: calc(3.65cqi * var(--back-scale));
-      block-size: calc(3.65cqi * var(--back-scale));
+      inline-size: calc(3.75cqi * var(--back-scale));
+      block-size: calc(3.75cqi * var(--back-scale));
       border-radius: 50%;
       background: var(--card-accent);
       color: #ffffff;
-      font-family: var(--font-serif);
+      font-family: var(--font-ui);
       font-weight: 600;
-      font-size: calc(2.1cqi * var(--back-scale));
-      display: grid;
-      place-items: center;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-size: calc(2.05cqi * var(--back-scale));
+      display: flex;
+      align-items: center;
+      justify-content: center;
       line-height: 1;
-      margin-block-start: 0.15cqi;
+      padding: 0;
+      margin-block-start: 0.1cqi;
     }
 
     .step-text {
       margin: 0;
-      font-size: calc(1.98cqi * var(--back-scale));
-      line-height: 1.3;
+      font-size: calc(2.02cqi * var(--back-scale));
+      line-height: 1.32;
       color: var(--card-ink);
       overflow-wrap: break-word;
     }
@@ -1448,20 +1435,36 @@
         background: #ffffff;
       }
 
+      .print-sheet-a4-portrait-duplex {
+        width: 210mm;
+        height: 297mm;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8mm;
+        page-break-after: always;
+        break-after: page;
+        background: #ffffff;
+      }
+
+      .print-sheet-a4-portrait-duplex:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
       .print-sheet-cell {
         position: relative;
         width: 120mm;
         height: 80mm;
       }
 
-      /* Subtle corner crop marks outside the 120x80mm card */
-      .crop-marks::before,
-      .crop-marks::after {
-        content: "";
-        position: absolute;
-        pointer-events: none;
+      .print-sheet-cell-empty {
+        width: 120mm;
+        height: 80mm;
       }
 
+      /* Subtle corner crop marks outside the 120x80mm card */
       .crop-mark {
         position: absolute;
         width: 4mm;
@@ -1472,6 +1475,86 @@
       .crop-tr { top: -4.5mm; right: -4.5mm; border-left: 0.25mm solid #999; border-bottom: 0.25mm solid #999; }
       .crop-bl { bottom: -4.5mm; left: -4.5mm; border-right: 0.25mm solid #999; border-top: 0.25mm solid #999; }
       .crop-br { bottom: -4.5mm; right: -4.5mm; border-left: 0.25mm solid #999; border-top: 0.25mm solid #999; }
+    }
+
+    /* ================= REPO BADGES & PRINT SLOT PICKER ================= */
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1rem 0.42rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid #e4d5c0;
+      margin-inline-start: 0.35rem;
+      vertical-align: middle;
+    }
+
+    .print-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+    }
+
+    .print-slots-grid.cols-1 {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 520px) {
+      .print-slots-grid { grid-template-columns: 1fr; }
+    }
+
+    .duplex-diagram {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+      margin-block-start: 0.35rem;
+    }
+
+    .duplex-diagram-box {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem;
+    }
+
+    .duplex-diagram-title {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-block-end: 0.4rem;
+      text-align: center;
+    }
+
+    .duplex-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .duplex-mini-grid.cols-1 {
+      grid-template-columns: 1fr;
+    }
+
+    .duplex-mini-cell {
+      background: var(--accent-soft);
+      border: 1px solid #dfcfb9;
+      border-radius: 4px;
+      padding: 0.3rem 0.4rem;
+      font-size: 0.7rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink-primary);
+    }
+
+    .duplex-mini-cell.empty {
+      background: var(--bg-subtle);
+      border-style: dashed;
+      color: var(--ink-muted);
     }
   </style>
   <style id="dynamicPageStyle"></style>
@@ -1487,6 +1570,10 @@
     </div>
 
     <div class="topbar-actions">
+      <button type="button" class="btn" id="btnNewCard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Leere Karte
+      </button>
       <button type="button" class="btn" id="btnOpenImport">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         Import / AI-Link
@@ -1497,7 +1584,7 @@
       </button>
       <button type="button" class="btn" id="btnOpenExport">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        PNG (300 DPI)
+        Export (.md / PNG)
       </button>
       <button type="button" class="btn btn-primary" id="btnOpenPrint">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -1526,17 +1613,17 @@
         <div class="card-slot" id="slotFront">
           <div class="card-slot-label">
             <span>Vorderseite</span>
-            <span>Foto · Titel · Zutaten mit Mengen</span>
+            <span>Foto (ziehen &amp; zoomen) · Titel · Zutaten mit Mengen</span>
           </div>
           <div class="recipe-card" id="frontCard" aria-label="Vorschau Vorderseite">
             <div class="card-front-layout">
-              <div class="card-photo-pane" id="photoDropTarget" title="Klicken oder Bild hierher ziehen">
+              <div class="card-photo-pane" id="photoDropTarget" title="Bild ziehen zum Verschieben, Mausrad zum Zoomen oder Datei hierher ziehen">
                 <img class="card-photo-img" id="previewPhoto" alt="Rezeptfoto">
                 <div class="photo-empty" id="photoEmpty" hidden>
                   <span>Bild auswählen oder hierher ziehen</span>
                 </div>
                 <div class="photo-inset-frame" aria-hidden="true"></div>
-                <div class="photo-hover-hint">Foto wechseln (Klick oder Drag &amp; Drop)</div>
+                <div class="photo-hover-hint" id="photoHoverHint">Ziehen zum Verschieben · Scrollen zum Zoomen</div>
               </div>
               <div class="card-front-content" id="frontContent">
                 <h2 class="front-title" id="previewTitle">Älplermagronen</h2>
@@ -1563,11 +1650,6 @@
           <div class="recipe-card" id="backCard" aria-label="Vorschau Rückseite">
             <div class="card-frame-back" aria-hidden="true"></div>
             <div class="card-back-layout" id="backContent">
-              <div class="back-header">
-                <div class="back-title" id="previewBackTitle">Älplermagronen</div>
-                <div class="back-servings" id="previewBackServings">für 6 Personen</div>
-              </div>
-              <div class="back-rule" aria-hidden="true"></div>
               <div class="back-columns">
                 <div class="back-ingredients-col">
                   <div class="back-col-heading">Zutaten</div>
@@ -1621,7 +1703,7 @@
       <div class="editor-tabs" role="tablist" aria-label="Editor-Bereiche">
         <button type="button" class="editor-tab" role="tab" id="tabBtnFront" aria-selected="true" aria-controls="panelFront">1. Vorderseite</button>
         <button type="button" class="editor-tab" role="tab" id="tabBtnBack" aria-selected="false" aria-controls="panelBack">2. Rückseite</button>
-        <button type="button" class="editor-tab" role="tab" id="tabBtnCollection" aria-selected="false" aria-controls="panelCollection">3. Sammlung (<span id="collectionCount">1</span>)</button>
+        <button type="button" class="editor-tab" role="tab" id="tabBtnCollection" aria-selected="false" aria-controls="panelCollection">3. Rezepte (<span id="collectionCount">1</span>)</button>
       </div>
 
       <div class="editor-scroll">
@@ -1630,7 +1712,6 @@
           <div class="form-section">
             <div class="section-head">
               <h2 class="section-title">Titel &amp; Portionen</h2>
-              <button type="button" class="btn btn-ghost btn-sm" id="btnNewCard">Leere Karte</button>
             </div>
             <div class="field-grid">
               <div class="field">
@@ -1656,8 +1737,8 @@
                 <button type="button" class="btn btn-sm" id="btnRemovePhoto">Bild entfernen</button>
               </div>
               <div class="field">
-                <label for="inputPhotoUrl">Oder Bild-URL einfügen</label>
-                <input type="url" id="inputPhotoUrl" class="input" placeholder="https://..." autocorrect="off" autocapitalize="none" spellcheck="false">
+                <label for="inputPhotoUrl">Oder Bild-URL / Repo-Pfad einfügen</label>
+                <input type="text" id="inputPhotoUrl" class="input" placeholder="https://... oder recipes/images/..." autocorrect="off" autocapitalize="none" spellcheck="false">
               </div>
               <div class="slider-grid">
                 <label class="slider-field" for="inputPhotoZoom">
@@ -1673,7 +1754,7 @@
                   <input type="range" id="inputPhotoY" min="0" max="100" value="50">
                 </label>
               </div>
-              <div class="hint">Tipp: Du kannst ein Bild auch direkt per Drag &amp; Drop auf die Vorschau ziehen oder mit Strg+V / Cmd+V einfügen.</div>
+              <div class="hint">Tipp: Du kannst das Foto direkt in der Vorschau mit der Maus/Touch verschieben, per Mausrad zoomen oder ein neues Bild per Drag &amp; Drop bzw. Strg+V / Cmd+V einfügen.</div>
             </div>
           </div>
 
@@ -1742,19 +1823,33 @@
           </div>
         </div>
 
-        <!-- TAB 3: COLLECTION -->
+        <!-- TAB 3: REPO & LOCAL COLLECTION -->
         <div class="tab-panel" id="panelCollection" role="tabpanel" aria-labelledby="tabBtnCollection" hidden>
           <div class="form-section">
             <div class="section-head">
-              <h2 class="section-title">Gespeicherte Rezeptkarten</h2>
-              <div style="display:flex; gap:0.4rem;">
-                <button type="button" class="btn btn-sm" id="btnExportJson">Backup</button>
+              <h2 class="section-title">Repo-Rezepte (<code>recipes/*.md</code>)</h2>
+              <div style="display:flex; gap:0.35rem;">
+                <button type="button" class="btn btn-sm" id="btnReloadRepo">Neu laden</button>
+                <button type="button" class="btn btn-sm" id="btnImportMd">.md öffnen</button>
+                <input type="file" id="inputMdFile" accept=".md,text/markdown,text/plain" class="visually-hidden">
+              </div>
+            </div>
+            <div class="hint" style="margin-block-end:0.65rem;">
+              Lege exportierte <code>.md</code>-Dateien einfach im Ordner <code>recipes/</code> deines GitHub-Repos ab (Bilder unter <code>recipes/images/</code>) – sie erscheinen hier automatisch und sind im Druckdialog auswählbar.
+            </div>
+            <div class="collection-list" id="repoRecipeList">
+              <div class="hint">Lade Rezepte aus dem Repository...</div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-head">
+              <h2 class="section-title">Lokale Karten (Browser)</h2>
+              <div style="display:flex; gap:0.35rem;">
+                <button type="button" class="btn btn-sm" id="btnExportJson">JSON-Backup</button>
                 <button type="button" class="btn btn-sm" id="btnImportJson">Laden</button>
                 <input type="file" id="inputJsonFile" accept="application/json" class="visually-hidden">
               </div>
-            </div>
-            <div class="hint" style="margin-block-end:0.75rem;">
-              Karten werden lokal in deinem Browser gespeichert. Im Druckdialog kannst du bis zu 4 Karten auf einem A4-Duplexbogen kombinieren.
             </div>
             <div class="collection-list" id="collectionList"></div>
           </div>
@@ -1773,7 +1868,7 @@
       <div class="modal-tabs" role="tablist" aria-label="Import-Methoden">
         <button type="button" class="btn btn-sm" data-import-tab="ai" aria-pressed="true">AI-Prompt &amp; Query-Link</button>
         <button type="button" class="btn btn-sm" data-import-tab="bookmarklet" aria-pressed="false">1-Klick Bookmarklet</button>
-        <button type="button" class="btn btn-sm" data-import-tab="text" aria-pressed="false">Text / HTML einfügen</button>
+        <button type="button" class="btn btn-sm" data-import-tab="text" aria-pressed="false">Text / Markdown / HTML</button>
       </div>
 
       <!-- Import Tab 1: AI Prompt & Query Params (Default for GitHub Pages) -->
@@ -1815,8 +1910,8 @@
       <!-- Import Tab 2: 1-Click Browser Bookmarklet (Zero Server, Zero CORS!) -->
       <div id="importPaneBookmarklet" hidden>
         <div class="callout">
-          <strong>Rezepte direkt von Fooby, Swissmilk, Betty Bossi, Migusto &amp; Chefkoch holen – ganz ohne Server!</strong><br>
-          Ein Bookmarklet läuft direkt im Browser auf der offenen Rezeptseite (dadurch gibt es keine CORS-Sperre), liest die strukturierten Rezeptdaten (<code>schema.org/Recipe</code>) aus und öffnet deine GitHub-Pages-App fertig ausgefüllt per Query-Parameter.
+          <strong>Rezepte direkt von Fooby, Swissmilk, Betty Bossi, Migusto &amp; Chefkoch holen – inkl. angepasster Portionen!</strong><br>
+          Das Bookmarklet läuft direkt im Browser auf der offenen Rezeptseite (keine CORS-Sperre), erkennt automatisch, falls du auf der Seite die <strong>Portionen-Anzahl geändert</strong> hast, rechnet alle Zutatenmengen passend um und öffnet deine GitHub-Pages-App fertig ausgefüllt.
         </div>
 
         <div class="field" style="margin-block-start:0.75rem;">
@@ -1830,19 +1925,19 @@
         </div>
 
         <ol class="hint" style="margin:0.5rem 0 0; padding-inline-start:1.25rem; display:flex; flex-direction:column; gap:0.3rem;">
-          <li>Ziehe den braunen Button <strong>«An Rezeptkarten senden»</strong> oben in deine Browser-Lesezeichenleiste (oder speichere den kopierten Code als neues Lesezeichen-URL).</li>
-          <li>Öffne ein beliebiges Rezept im Browser (z. B. Swissmilk, Fooby, Betty Bossi, Chefkoch).</li>
-          <li>Klicke in der Lesezeichenleiste auf <strong>«An Rezeptkarten senden»</strong> → deine Rezeptkarte öffnet sich sofort fertig ausgefüllt!</li>
+          <li>Ziehe den Button <strong>«An Rezeptkarten senden»</strong> in deine Browser-Lesezeichenleiste (oder speichere den kopierten Code als Lesezeichen-URL).</li>
+          <li>Öffne ein Rezept (z. B. Swissmilk, Fooby, Betty Bossi, Chefkoch) und stelle bei Bedarf zuerst deine gewünschte <strong>Portionen-Anzahl</strong> ein.</li>
+          <li>Klicke das Lesezeichen an → deine Rezeptkarte öffnet sich direkt mit den umgerechneten Mengen!</li>
         </ol>
       </div>
 
-      <!-- Import Tab 3: Raw Text / HTML -->
+      <!-- Import Tab 3: Raw Text / Markdown / HTML -->
       <div id="importPaneText" hidden>
         <div class="field">
-          <label for="inputRawPaste">Rezepttext oder Seiten-HTML einfügen</label>
+          <label for="inputRawPaste">Rezepttext, Markdown (<code>.md</code>) oder Seiten-HTML einfügen</label>
           <textarea id="inputRawPaste" class="textarea" rows="10" placeholder="Titel&#10;für 4 Personen&#10;&#10;Zutaten:&#10;2 Zwiebeln&#10;500 g Kartoffeln&#10;&#10;Zubereitung:&#10;1. Zwiebeln hacken...&#10;2. Alles kochen...&#10;&#10;Tipp: Mit frischen Kräutern servieren."></textarea>
         </div>
-        <button type="button" class="btn btn-primary" id="btnParseRawText">Text analysieren &amp; übernehmen</button>
+        <button type="button" class="btn btn-primary" id="btnParseRawText">Analysieren &amp; übernehmen</button>
       </div>
     </div>
     <div class="dialog-footer">
@@ -1864,40 +1959,54 @@
             <input type="radio" name="printMode" value="single-card" checked>
             <div>
               <div class="radio-card-title">Einzelkarte exakt 8 × 12 cm (2 Seiten PDF)</div>
-              <div class="radio-card-desc">Seite 1 = Vorderseite (120 × 80 mm), Seite 2 = Rückseite (120 × 80 mm). Ideal für Fotodrucker, Druckerei oder «Als PDF sichern».</div>
+              <div class="radio-card-desc">Seite 1 = Vorderseite (120 × 80 mm), Seite 2 = Rückseite (120 × 80 mm).</div>
             </div>
           </label>
           <label class="radio-card">
             <input type="radio" name="printMode" value="a4-portrait">
             <div>
               <div class="radio-card-title">A4 Hochformat · Vorder- &amp; Rückseite auf 1 Blatt</div>
-              <div class="radio-card-desc">Beide Seiten exakt 120 × 80 mm untereinander mit feinen Schnittmarken – perfekt für schnelles Ausdrucken &amp; Ausschneiden.</div>
+              <div class="radio-card-desc">Aktuelle Karte (Vorder- &amp; Rückseite) untereinander mit Schnittmarken zum Ausschneiden.</div>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="printMode" value="a4-portrait-duplex">
+            <div>
+              <div class="radio-card-title">A4 Hochformat · 3 Karten Duplexdruck (1 × 3 zentriert · empfohlen)</div>
+              <div class="radio-card-desc">Seite 1 = bis zu 3 Vorderseiten, Seite 2 = 3 Rückseiten exakt deckungsgleich bei Standard-Duplex («Lange Kante»).</div>
             </div>
           </label>
           <label class="radio-card">
             <input type="radio" name="printMode" value="a4-duplex">
             <div>
               <div class="radio-card-title">A4 Querformat · 4 Karten Duplexdruck-Bogen (2 × 2)</div>
-              <div class="radio-card-desc">Seite 1 = 4 Vorderseiten, Seite 2 = passgenau gespiegelte Rückseiten mit Schnittmarken für beidseitigen Druck.</div>
+              <div class="radio-card-desc">Bis zu 4 wählbare Rezepte pro Bogen mit passgenau gespiegelter Rückseiten-Reihenfolge.</div>
             </div>
           </label>
         </div>
       </fieldset>
 
-      <div id="duplexOptions" hidden style="padding:0.8rem; background:var(--bg-subtle); border:1px solid var(--border-soft); border-radius:var(--radius-md); display:flex; flex-direction:column; gap:0.6rem;">
-        <div class="field">
-          <label for="duplexFlipSelect">Duplex-Wendung deines Druckers (A4 Querformat)</label>
+      <div id="duplexOptions" hidden style="padding:0.85rem; background:var(--bg-subtle); border:1px solid var(--border-soft); border-radius:var(--radius-md); display:flex; flex-direction:column; gap:0.75rem;">
+        <div>
+          <div class="section-head" style="margin-block-end:0.45rem;">
+            <span class="section-title">Rezepte für die Druck-Plätze auswählen</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnFillAllCurrent">Alle mit aktueller Karte</button>
+          </div>
+          <div class="print-slots-grid" id="printSlotsGrid"></div>
+        </div>
+
+        <div class="field" id="duplexFlipField">
+          <label for="duplexFlipSelect">Duplex-Wendung deines Druckers (muss zur Druckdialog-Einstellung passen!)</label>
           <select id="duplexFlipSelect" class="input">
-            <option value="short" selected>An kurzer Kante spiegeln (Horizontal – Standard Querformat)</option>
-            <option value="long">An langer Kante spiegeln (Vertikal)</option>
+            <option value="short" selected>Kurze Kante spiegeln (Horizontal: links ↔ rechts · Buchwendung)</option>
+            <option value="long">Lange Kante spiegeln (Vertikal: oben ↕ unten · Kalenderwendung)</option>
+            <option value="none">Nicht spiegeln (1:1 gleiche Reihenfolge)</option>
           </select>
         </div>
-        <div class="field">
-          <label for="duplexSourceSelect">Karten auf dem 4er-Bogen</label>
-          <select id="duplexSourceSelect" class="input">
-            <option value="collection" selected>Bis zu 4 verschiedene Karten aus Sammlung (Rest mit aktueller Karte)</option>
-            <option value="repeat">4× aktuelle Karte</option>
-          </select>
+
+        <div>
+          <div class="hint" style="margin-block-end:0.3rem;">Vorschau der Druck-Reihenfolge (Vorderseite vs. Rückseite):</div>
+          <div class="duplex-diagram" id="duplexDiagram"></div>
         </div>
       </div>
 
@@ -1907,7 +2016,7 @@
       </label>
 
       <div class="callout">
-        <strong>Druck-Tipp für exakte 8 × 12 cm:</strong> Wähle im Druckdialog <strong>«Skalierung: 100 % / Tatsächliche Grösse»</strong> und aktiviere <strong>«Hintergrundgrafiken»</strong>, damit die Ziffernkreise und das Tipp-Banner gedruckt werden.
+        <strong>Druck-Tipp:</strong> Wähle im Browser-Druckdialog <strong>«Skalierung: 100 % / Tatsächliche Grösse»</strong>, aktiviere <strong>«Hintergrundgrafiken»</strong> und stelle beim Duplexdruck genau dieselbe Wendung (Kurze/Lange Kante) ein wie oben gewählt.
       </div>
     </div>
     <div class="dialog-footer">
@@ -1916,20 +2025,39 @@
     </div>
   </dialog>
 
-  <!-- ================= 300 DPI PNG EXPORT DIALOG ================= -->
+  <!-- ================= EXPORT DIALOG (MARKDOWN & 300 DPI PNG) ================= -->
   <dialog id="exportDialog" closedby="any" aria-labelledby="exportDialogTitle">
     <div class="dialog-header">
-      <h1 id="exportDialogTitle">PNG-Export in Druckqualität (300 DPI)</h1>
+      <h1 id="exportDialogTitle">Exportieren (Markdown fürs Repo &amp; 300 DPI PNG)</h1>
       <button type="button" class="btn btn-ghost btn-icon" data-close-dialog="exportDialog" aria-label="Dialog schliessen">✕</button>
     </div>
     <div class="dialog-body">
-      <div class="callout">
-        Erzeugt gestochen scharfe PNG-Bilder mit exakt <strong>1417 × 945 Pixeln</strong> (= <strong>12,0 × 8,0 cm bei 300 DPI</strong>) – direkt bereit für Fotodrucker, Cewe/Ifolor oder zum Archivieren.
+      <div class="form-section" style="margin-block-end:0.6rem; padding-block-end:1rem;">
+        <div class="section-head">
+          <h2 class="section-title">Markdown fürs GitHub-Repo (<code>recipes/*.md</code>)</h2>
+        </div>
+        <div class="hint" style="margin-block-end:0.7rem;">
+          Speichere die exportierte <code>.md</code>-Datei im Ordner <code>recipes/</code> deines Repos (und das dazugehörige Foto unter <code>recipes/images/</code>). Nach dem Push erscheint das Rezept automatisch in der App unter «3. Rezepte» und im Druckdialog.
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.55rem;">
+          <button type="button" class="btn btn-primary" id="btnDownloadMd">Markdown (.md)</button>
+          <button type="button" class="btn" id="btnDownloadMdAndImg">Markdown + Bild (.jpg)</button>
+          <button type="button" class="btn" id="btnCopyMd">Markdown kopieren</button>
+        </div>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.65rem;">
-        <button type="button" class="btn btn-primary" id="btnDownloadBothPng">Beide Seiten laden</button>
-        <button type="button" class="btn" id="btnDownloadFrontPng">Nur Vorderseite PNG</button>
-        <button type="button" class="btn" id="btnDownloadBackPng">Nur Rückseite PNG</button>
+
+      <div class="form-section" style="margin-block-end:0; padding-block-end:0; border-block-end:none;">
+        <div class="section-head">
+          <h2 class="section-title">PNG in Druckqualität (300 DPI · 1417 × 945 px)</h2>
+        </div>
+        <div class="hint" style="margin-block-end:0.7rem;">
+          Exakt <strong>12,0 × 8,0 cm bei 300 DPI</strong> – bereit für Fotodrucker oder Druckereien.
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.55rem;">
+          <button type="button" class="btn btn-olive" id="btnDownloadBothPng">Beide Seiten PNG</button>
+          <button type="button" class="btn" id="btnDownloadFrontPng">Nur Vorderseite PNG</button>
+          <button type="button" class="btn" id="btnDownloadBackPng">Nur Rückseite PNG</button>
+        </div>
       </div>
     </div>
     <div class="dialog-footer">
@@ -2015,6 +2143,8 @@
       let state = {
         recipe: createDefaultRecipe(),
         collection: [],
+        repoRecipes: [],
+        printSlots: ['current', 'current', 'current', 'current'],
         settings: {
           density: 'auto',
           minimalInk: false,
@@ -2022,6 +2152,220 @@
           view: 'both'
         }
       };
+
+      // ================= MARKDOWN EXPORT / IMPORT & REPO LOADER =================
+      function recipeToMarkdown(recipe, options = {}) {
+        const slug = slugify(recipe.title);
+        let imgField = (recipe.image || '').trim();
+        if (imgField.startsWith('data:image/')) {
+          imgField = options.embedDataUri ? imgField : `recipes/images/${slug}.jpg`;
+        }
+        const escYaml = (v) => {
+          const s = String(v ?? '').replace(/\r?\n/g, ' ').trim();
+          return /[:#\[\]{}&*!|>'"%@`]/.test(s) ? JSON.stringify(s) : s;
+        };
+
+        const lines = ['---'];
+        lines.push(`title: ${escYaml(recipe.title || 'Neues Rezept')}`);
+        if (recipe.servings) lines.push(`servings: ${escYaml(recipe.servings)}`);
+        if (imgField) lines.push(`image: ${escYaml(imgField)}`);
+        if ((recipe.photoZoom ?? 100) !== 100) lines.push(`photoZoom: ${recipe.photoZoom}`);
+        if ((recipe.photoX ?? 50) !== 50) lines.push(`photoX: ${recipe.photoX}`);
+        if ((recipe.photoY ?? 50) !== 50) lines.push(`photoY: ${recipe.photoY}`);
+        if (recipe.tip && recipe.tip.trim()) lines.push(`tip: ${escYaml(recipe.tip.trim())}`);
+        lines.push('---', '', '## Zutaten');
+
+        for (const item of recipe.ingredients || []) {
+          if (item.divider) {
+            lines.push('---');
+          } else {
+            const a = (item.amount || '').trim();
+            const n = (item.name || '').trim();
+            if (!a && !n) continue;
+            lines.push(a ? `- ${a} | ${n}` : `- ${n}`);
+          }
+        }
+
+        if (!recipe.autoBackIngredients && recipe.manualBackIngredients && recipe.manualBackIngredients.trim()) {
+          lines.push('', '## Zutaten Rückseite');
+          for (const raw of recipe.manualBackIngredients.split(/\r?\n/)) {
+            const t = raw.trim();
+            if (!t) continue;
+            lines.push(/^-{2,}$/.test(t) ? '---' : `- ${t}`);
+          }
+        }
+
+        lines.push('', '## Zubereitung');
+        (recipe.steps || []).filter((s) => s && s.trim()).forEach((s, i) => {
+          lines.push(`${i + 1}. ${s.trim().replace(/\r?\n+/g, ' ')}`);
+        });
+
+        return lines.join('\n') + '\n';
+      }
+
+      function parseMarkdownRecipe(mdText, sourceFile = '') {
+        const text = String(mdText || '').replace(/^\uFEFF/, '');
+        const out = createBlankRecipe();
+        out.id = sourceFile ? ('repo:' + sourceFile) : ('md-' + Date.now());
+        out.sourceFile = sourceFile || '';
+        out.ingredients = [];
+        out.steps = [];
+        out.tip = '';
+
+        let body = text;
+        const fmMatch = text.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/);
+        if (fmMatch) {
+          body = text.slice(fmMatch[0].length);
+          for (const line of fmMatch[1].split(/\r?\n/)) {
+            const idx = line.indexOf(':');
+            if (idx < 0) continue;
+            const key = line.slice(0, idx).trim();
+            let val = line.slice(idx + 1).trim();
+            if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+              try { val = JSON.parse(val); } catch { val = val.slice(1, -1); }
+            }
+            if (key === 'title') out.title = val;
+            else if (key === 'servings') out.servings = val;
+            else if (key === 'image') out.image = val;
+            else if (key === 'tip') out.tip = val;
+            else if (key === 'photoZoom' && !Number.isNaN(Number(val))) out.photoZoom = Number(val);
+            else if (key === 'photoX' && !Number.isNaN(Number(val))) out.photoX = Number(val);
+            else if (key === 'photoY' && !Number.isNaN(Number(val))) out.photoY = Number(val);
+          }
+        }
+
+        let section = '';
+        const manualBack = [];
+        for (const rawLine of body.split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          if (/^#\s+/.test(line) && (!out.title || out.title === 'Neues Rezept')) {
+            out.title = line.replace(/^#+\s+/, '').trim();
+            continue;
+          }
+          if (/^##\s+zutaten\s*r[üu]ckseite/i.test(line)) {
+            section = 'backIngredients';
+            continue;
+          }
+          if (/^##\s+(zutaten|ingredients)/i.test(line)) {
+            section = 'ingredients';
+            continue;
+          }
+          if (/^##\s+(zubereitung|anleitung|steps|instructions)/i.test(line)) {
+            section = 'steps';
+            continue;
+          }
+          if (/^##\s+(tipp|tip)/i.test(line)) {
+            section = 'tip';
+            continue;
+          }
+
+          if (section === 'ingredients') {
+            if (/^-{3,}$/.test(line)) {
+              out.ingredients.push({ divider: true });
+            } else {
+              out.ingredients.push(parseIngredientLine(line.replace(/^[-*•]\s*/, '')));
+            }
+          } else if (section === 'backIngredients') {
+            if (/^-{3,}$/.test(line)) manualBack.push('---');
+            else manualBack.push(line.replace(/^[-*•]\s*/, '').trim());
+          } else if (section === 'steps') {
+            out.steps.push(line.replace(/^\d+[.)]\s*/, '').replace(/^[-*•]\s*/, '').trim());
+          } else if (section === 'tip') {
+            out.tip = out.tip ? `${out.tip} ${line}` : line;
+          }
+        }
+
+        if (manualBack.length) {
+          out.autoBackIngredients = false;
+          out.manualBackIngredients = manualBack.join('\n');
+        }
+        if (!out.ingredients.length) out.ingredients = [{ amount: '', name: '' }];
+        if (!out.steps.length) out.steps = [''];
+        return out;
+      }
+
+      function detectGitHubRepoInfo() {
+        const host = window.location.hostname || '';
+        const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
+        if (host.endsWith('.github.io')) {
+          const owner = host.replace(/\.github\.io$/, '');
+          const repo = pathParts[0] || `${owner}.github.io`;
+          return { owner, repo };
+        }
+        return { owner: 'domiSchenk', repo: 'rezeptkarten' };
+      }
+
+      async function loadRepoRecipes(notify = false) {
+        const listEl = $('repoRecipeList');
+        const paths = new Set();
+
+        // 1. Load recipes/index.json (works on GitHub Pages & any static host)
+        try {
+          const res = await fetch('recipes/index.json', { cache: 'no-cache' });
+          if (res.ok) {
+            const arr = await res.json();
+            if (Array.isArray(arr)) {
+              arr.forEach((p) => { if (typeof p === 'string' && p.endsWith('.md')) paths.add(p.replace(/^\/+/, '')); });
+            }
+          }
+        } catch (_) {}
+
+        // 2. Auto-discover any newly committed recipes/*.md via GitHub public Contents API
+        try {
+          const { owner, repo } = detectGitHubRepoInfo();
+          const host = window.location.hostname || '';
+          const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '::1';
+          if (window.location.protocol.startsWith('http') && !isLocal) {
+            const apiRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/recipes`, {
+              headers: { Accept: 'application/vnd.github+json' }
+            });
+            if (apiRes.ok) {
+              const entries = await apiRes.json();
+              if (Array.isArray(entries)) {
+                entries.forEach((e) => {
+                  if (e && e.type === 'file' && typeof e.name === 'string' && e.name.endsWith('.md')) {
+                    paths.add(`recipes/${e.name}`);
+                  }
+                });
+              }
+            }
+          }
+        } catch (_) {}
+
+        const loaded = [];
+        for (const p of paths) {
+          try {
+            const r = await fetch(p, { cache: 'no-cache' });
+            if (!r.ok) continue;
+            const md = await r.text();
+            loaded.push(parseMarkdownRecipe(md, p));
+          } catch (_) {}
+        }
+
+        state.repoRecipes = loaded;
+        renderRepoRecipes();
+        updateCollectionCountBadge();
+        if (notify) showToast(`${loaded.length} Repo-Rezept${loaded.length === 1 ? '' : 'e'} geladen`);
+      }
+
+      function downloadMarkdownFile(withImage = false) {
+        const slug = slugify(state.recipe.title);
+        const md = recipeToMarkdown(state.recipe, { embedDataUri: false });
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, `${slug}.md`);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        if (withImage && state.recipe.image && state.recipe.image.startsWith('data:image/')) {
+          setTimeout(() => {
+            triggerDownload(state.recipe.image, `${slug}.jpg`);
+          }, 220);
+          showToast(`${slug}.md + ${slug}.jpg heruntergeladen`);
+        } else {
+          showToast(`${slug}.md heruntergeladen`);
+        }
+      }
 
       // ================= UTILITIES =================
       const $ = (id) => document.getElementById(id);
@@ -2356,6 +2700,9 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
       }
 
       function parseRawRecipeText(text) {
+        if (/^---\s*\r?\n[\s\S]*?\r?\n---/.test(text.trim()) || /^##\s+(Zutaten|Zubereitung)/im.test(text)) {
+          return parseMarkdownRecipe(text);
+        }
         if (/<script[^>]*ld\+json/i.test(text)) {
           const fromLd = extractRecipeFromJsonLd(text);
           if (fromLd) return fromLd;
@@ -2437,19 +2784,29 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         servEl.textContent = recipe.servings || '';
         servEl.hidden = !(recipe.servings && recipe.servings.trim());
 
-        // Photo
+        // Photo (objectPosition + transformOrigin synced so direct pan & zoom match 300-DPI canvas 1:1)
+        const photoPane = frontCardEl.querySelector('.card-photo-pane');
         const imgEl = frontCardEl.querySelector('.card-photo-img');
         const emptyEl = frontCardEl.querySelector('.photo-empty');
+        const hintEl = frontCardEl.querySelector('.photo-hover-hint');
         if (recipe.image) {
+          const px = recipe.photoX ?? 50;
+          const py = recipe.photoY ?? 50;
+          const pz = recipe.photoZoom ?? 100;
           imgEl.src = recipe.image;
           imgEl.hidden = false;
-          imgEl.style.objectPosition = `${recipe.photoX ?? 50}% ${recipe.photoY ?? 50}%`;
-          imgEl.style.transform = `scale(${(recipe.photoZoom ?? 100) / 100})`;
+          imgEl.style.objectPosition = `${px}% ${py}%`;
+          imgEl.style.transformOrigin = `${px}% ${py}%`;
+          imgEl.style.transform = `scale(${pz / 100})`;
           if (emptyEl) emptyEl.hidden = true;
+          if (photoPane) photoPane.classList.add('has-photo');
+          if (hintEl) hintEl.textContent = 'Ziehen zum Verschieben · Scrollen zum Zoomen';
         } else {
           imgEl.removeAttribute('src');
           imgEl.hidden = true;
           if (emptyEl) emptyEl.hidden = false;
+          if (photoPane) photoPane.classList.remove('has-photo');
+          if (hintEl) hintEl.textContent = 'Klicken oder Bild hierher ziehen';
         }
 
         // Front ingredients
@@ -2473,12 +2830,6 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
             ingBody.appendChild(row);
           }
         }
-
-        // Back header
-        backCardEl.querySelector('.back-title').textContent = titleText;
-        const backServ = backCardEl.querySelector('.back-servings');
-        backServ.textContent = recipe.servings || '';
-        backServ.hidden = !(recipe.servings && recipe.servings.trim());
 
         // Back ingredients (WITHOUT amounts!)
         const backIngList = backCardEl.querySelector('.back-ing-list');
@@ -2535,7 +2886,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           const s = presetMap[density] || 1.0;
           frontCardEl.style.setProperty('--front-scale', s);
           backCardEl.style.setProperty('--back-scale', s);
-          $('overflowWarning').hidden = true;
+          if (frontCardEl === $('frontCard')) $('overflowWarning').hidden = true;
           return;
         }
 
@@ -2600,7 +2951,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         const r = state.recipe;
         $('inputTitle').value = r.title || '';
         $('inputServings').value = r.servings || '';
-        $('inputPhotoUrl').value = (r.image && /^https?:\/\//i.test(r.image)) ? r.image : '';
+        $('inputPhotoUrl').value = (r.image && !r.image.startsWith('data:')) ? r.image : '';
         $('inputPhotoZoom').value = r.photoZoom ?? 100;
         $('valZoom').textContent = `${r.photoZoom ?? 100}%`;
         $('inputPhotoX').value = r.photoX ?? 50;
@@ -2617,6 +2968,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
 
         renderIngredientEditor();
         renderStepsEditor();
+        renderRepoRecipes();
         renderCollection();
         renderPreview();
       }
@@ -2744,12 +3096,64 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         return wrap;
       }
 
+      function updateCollectionCountBadge() {
+        const total = state.repoRecipes.length + state.collection.length;
+        $('collectionCount').textContent = String(total);
+      }
+
+      function renderRepoRecipes() {
+        const list = $('repoRecipeList');
+        if (!list) return;
+        list.innerHTML = '';
+        if (!state.repoRecipes.length) {
+          list.innerHTML = '<div class="hint">Noch keine <code>.md</code>-Rezepte im Repo gefunden. Exportiere eine Karte als Markdown und lege sie unter <code>recipes/</code> ab.</div>';
+          updateCollectionCountBadge();
+          return;
+        }
+        state.repoRecipes.forEach((card) => {
+          const item = document.createElement('div');
+          item.className = 'collection-item' + (card.id === state.recipe.id ? ' active' : '');
+
+          const thumb = document.createElement('img');
+          thumb.className = 'collection-thumb';
+          thumb.alt = '';
+          if (card.image) thumb.src = card.image;
+
+          const info = document.createElement('div');
+          info.className = 'collection-info';
+          info.innerHTML = `<div class="collection-name"></div><div class="collection-meta"></div>`;
+          const nameEl = info.querySelector('.collection-name');
+          nameEl.textContent = card.title || 'Ohne Titel';
+          const badge = document.createElement('span');
+          badge.className = 'source-badge';
+          badge.textContent = 'Repo';
+          nameEl.appendChild(badge);
+
+          const ingCount = (card.ingredients || []).filter((i) => !i.divider).length;
+          info.querySelector('.collection-meta').textContent = `${card.servings || '—'} · ${ingCount} Zutaten · ${(card.steps || []).length} Schritte`;
+
+          const btnLoad = document.createElement('button');
+          btnLoad.type = 'button';
+          btnLoad.className = 'btn btn-sm';
+          btnLoad.textContent = 'Öffnen';
+          btnLoad.addEventListener('click', () => {
+            state.recipe = clone(card);
+            syncFormFromRecipe();
+            showToast(`«${card.title}» aus Repo geladen`);
+          });
+
+          item.append(thumb, info, btnLoad);
+          list.appendChild(item);
+        });
+        updateCollectionCountBadge();
+      }
+
       function renderCollection() {
-        $('collectionCount').textContent = String(state.collection.length);
+        updateCollectionCountBadge();
         const list = $('collectionList');
         list.innerHTML = '';
         if (!state.collection.length) {
-          list.innerHTML = '<div class="hint">Noch keine gespeicherten Karten. Klicke oben auf «Speichern».</div>';
+          list.innerHTML = '<div class="hint">Noch keine lokal gespeicherten Karten. Klicke oben auf «Speichern».</div>';
           return;
         }
         state.collection.forEach((card, idx) => {
@@ -2978,52 +3382,52 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         ctx.fillRect(x0, y, rightW, 0.22 * cqi);
         y += 2.2 * cqi;
 
-        // Ingredients box
-        const boxH = H - y - 3.6 * cqi;
-        const radius = 1.3 * cqi;
+        // Ingredients block (borderless, matching reference)
+        const radius = 1.2 * cqi;
         const headerH = (recipe.servings ? 7.2 : 4.9) * cqi * fScale;
 
-        ctx.save();
-        drawRoundedRectPath(ctx, x0, y, rightW, boxH, radius);
-        ctx.clip();
-
-        // Header fill
-        ctx.fillStyle = settings.minimalInk ? '#ffffff' : '#f6efe6';
-        ctx.fillRect(x0, y, rightW, headerH);
-        if (settings.minimalInk) {
+        // Header fill (rounded sand pill or minimal-ink bottom rule)
+        if (!settings.minimalInk) {
+          ctx.save();
+          drawRoundedRectPath(ctx, x0, y, rightW, headerH, radius);
+          ctx.fillStyle = '#f6efe6';
+          ctx.fill();
+          ctx.restore();
+        } else {
           ctx.fillStyle = '#d6c8b6';
           ctx.fillRect(x0, y + headerH - 0.18 * cqi, rightW, 0.18 * cqi);
         }
 
         // Header text
+        const headPadX = settings.minimalInk ? 0.4 * cqi : 2.1 * cqi;
         ctx.fillStyle = '#231f1a';
         ctx.font = `600 ${3.05 * cqi * fScale}px ${serif}`;
-        ctx.fillText('Zutaten', x0 + 2.1 * cqi, y + 1.35 * cqi);
+        ctx.fillText('Zutaten', x0 + headPadX, y + 1.35 * cqi);
         if (recipe.servings) {
           ctx.fillStyle = '#4c433a';
           ctx.font = `400 ${1.92 * cqi * fScale}px ${sans}`;
-          ctx.fillText(recipe.servings, x0 + 2.1 * cqi, y + (1.35 + 3.25 * fScale) * cqi);
+          ctx.fillText(recipe.servings, x0 + headPadX, y + (1.35 + 3.25 * fScale) * cqi);
         }
 
         // Ingredients list
         let iy = y + headerH + 1.5 * cqi;
         const ingSize = 2.02 * cqi * fScale;
         const amtColW = 11.2 * cqi;
-        const nameX = x0 + 2 * cqi + amtColW + 2 * cqi;
-        const nameMaxW = rightW - (2 * cqi + amtColW + 2 * cqi + 2 * cqi);
+        const nameX = x0 + 1.6 * cqi + amtColW + 2 * cqi;
+        const nameMaxW = rightW - (1.6 * cqi + amtColW + 2 * cqi + 1.6 * cqi);
 
         for (const item of recipe.ingredients) {
           if (item.divider) {
             iy += 0.35 * cqi * fScale;
             ctx.fillStyle = '#d6c8b6';
-            ctx.fillRect(x0 + 2 * cqi, iy, rightW - 4 * cqi, 0.16 * cqi);
+            ctx.fillRect(x0 + 1.6 * cqi, iy, rightW - 3.2 * cqi, 0.16 * cqi);
             iy += 0.85 * cqi * fScale;
             continue;
           }
           ctx.fillStyle = '#231f1a';
           ctx.font = `500 ${ingSize}px ${sans}`;
           ctx.textAlign = 'right';
-          ctx.fillText(item.amount || '', x0 + 2 * cqi + amtColW, iy);
+          ctx.fillText(item.amount || '', x0 + 1.6 * cqi + amtColW, iy);
 
           ctx.textAlign = 'left';
           ctx.font = `400 ${ingSize}px ${sans}`;
@@ -3037,13 +3441,6 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
             iy += wrapped.length * ingSize * 1.22 + 0.62 * cqi * fScale;
           }
         }
-        ctx.restore();
-
-        // Subtle box outline
-        drawRoundedRectPath(ctx, x0, y, rightW, boxH, radius);
-        ctx.strokeStyle = settings.minimalInk ? '#e6ddd0' : '#efe7dc';
-        ctx.lineWidth = 0.16 * cqi;
-        ctx.stroke();
 
         return canvas;
       }
@@ -3072,33 +3469,12 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
         }
 
-        const padX = 4.3 * cqi;
-        const padTop = 3.6 * cqi;
+        const padX = 4.4 * cqi;
+        const y = 4.1 * cqi;
         const innerW = W - padX * 2;
-        let y = padTop;
-
-        // Top header row
-        ctx.textBaseline = 'top';
-        ctx.fillStyle = '#231f1a';
-        ctx.font = `600 ${3.0 * cqi * bScale}px ${serif}`;
-        ctx.textAlign = 'left';
-        ctx.fillText(recipe.title || 'Rezeptname', padX, y);
-
-        if (recipe.servings) {
-          ctx.fillStyle = '#847563';
-          ctx.font = `400 ${1.75 * cqi * bScale}px ${sans}`;
-          ctx.textAlign = 'right';
-          ctx.fillText(recipe.servings, W - padX, y + 0.9 * cqi * bScale);
-        }
-
-        y += 3.3 * cqi * bScale + 1.0 * cqi;
-        ctx.fillStyle = '#b49b7c';
-        ctx.fillRect(padX, y, innerW, 0.2 * cqi);
-        y += 2.1 * cqi;
-
-        const colBottom = H - 3.6 * cqi;
+        const colBottom = H - 3.8 * cqi;
         const leftW = innerW * 0.29;
-        const gap = 2.8 * cqi;
+        const gap = 2.9 * cqi;
         const divX = padX + leftW + gap;
         const rightX = divX + 0.18 * cqi + gap;
         const rightW = W - padX - rightX;
@@ -3108,20 +3484,21 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         ctx.fillRect(divX, y, 0.18 * cqi, colBottom - y);
 
         // Left column: Zutaten (ohne Menge)
+        ctx.textBaseline = 'top';
         ctx.textAlign = 'left';
         ctx.fillStyle = '#231f1a';
-        ctx.font = `600 ${2.7 * cqi * bScale}px ${serif}`;
+        ctx.font = `600 ${2.85 * cqi * bScale}px ${serif}`;
         ctx.fillText('Zutaten', padX, y);
 
-        let ly = y + 3.9 * cqi * bScale;
-        const backIngSize = 1.92 * cqi * bScale;
+        let ly = y + 4.1 * cqi * bScale;
+        const backIngSize = 1.96 * cqi * bScale;
         const backItems = getBackIngredientsList(recipe);
         for (const item of backItems) {
           if (item.divider) {
-            ly += 0.3 * cqi * bScale;
+            ly += 0.34 * cqi * bScale;
             ctx.fillStyle = '#d6c8b6';
             ctx.fillRect(padX, ly, leftW, 0.15 * cqi);
-            ly += 0.7 * cqi * bScale;
+            ly += 0.74 * cqi * bScale;
             continue;
           }
           // Warm taupe dot
@@ -3136,32 +3513,38 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           lines.forEach((l, li) => {
             ctx.fillText(l, padX + 1.5 * cqi, ly + li * backIngSize * 1.24);
           });
-          ly += Math.max(1, lines.length) * backIngSize * 1.24 + 0.68 * cqi * bScale;
+          ly += Math.max(1, lines.length) * backIngSize * 1.24 + 0.74 * cqi * bScale;
         }
 
         // Right column: Zubereitung
         ctx.fillStyle = '#231f1a';
-        ctx.font = `600 ${2.7 * cqi * bScale}px ${serif}`;
+        ctx.font = `600 ${2.85 * cqi * bScale}px ${serif}`;
         ctx.fillText('Zubereitung', rightX, y);
 
-        let ry = y + 3.9 * cqi * bScale;
-        const badgeD = 3.65 * cqi * bScale;
-        const stepSize = 1.98 * cqi * bScale;
+        let ry = y + 4.1 * cqi * bScale;
+        const badgeD = 3.75 * cqi * bScale;
+        const stepSize = 2.02 * cqi * bScale;
         const textX = rightX + badgeD + 1.85 * cqi;
         const textW = rightW - badgeD - 1.85 * cqi;
 
         recipe.steps.forEach((step, idx) => {
-          // Badge circle
+          // Badge circle + ink-bounding-box centered numeral
+          const cx = rightX + badgeD / 2;
+          const cy = ry + badgeD / 2;
           ctx.fillStyle = '#b49b7c';
           ctx.beginPath();
-          ctx.arc(rightX + badgeD / 2, ry + badgeD / 2, badgeD / 2, 0, Math.PI * 2);
+          ctx.arc(cx, cy, badgeD / 2, 0, Math.PI * 2);
           ctx.fill();
 
+          const numStr = String(idx + 1);
           ctx.fillStyle = '#ffffff';
-          ctx.font = `600 ${2.1 * cqi * bScale}px ${serif}`;
+          ctx.font = `600 ${2.05 * cqi * bScale}px ${sans}`;
           ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(idx + 1), rightX + badgeD / 2, ry + badgeD / 2 + 0.08 * cqi);
+          ctx.textBaseline = 'alphabetic';
+          const m = ctx.measureText(numStr);
+          const ascent = m.actualBoundingBoxAscent || (1.45 * cqi * bScale);
+          const descent = m.actualBoundingBoxDescent || 0;
+          ctx.fillText(numStr, cx, cy + (ascent - descent) / 2);
 
           // Step text
           ctx.textAlign = 'left';
@@ -3170,16 +3553,16 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           ctx.font = `400 ${stepSize}px ${sans}`;
           const lines = wrapCanvasLines(ctx, step, textW);
           lines.forEach((l, li) => {
-            ctx.fillText(l, textX, ry + li * stepSize * 1.3);
+            ctx.fillText(l, textX, ry + li * stepSize * 1.32);
           });
 
-          const blockH = Math.max(badgeD, lines.length * stepSize * 1.3);
-          ry += blockH + 1.15 * cqi * bScale;
+          const blockH = Math.max(badgeD, lines.length * stepSize * 1.32);
+          ry += blockH + 1.25 * cqi * bScale;
 
           if (idx < recipe.steps.length - 1) {
             ctx.fillStyle = '#e2d8c9';
             ctx.fillRect(rightX, ry, rightW, 0.16 * cqi);
-            ry += 1.25 * cqi * bScale;
+            ry += 1.3 * cqi * bScale;
           }
         });
 
@@ -3232,7 +3615,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
           showToast('300-DPI PNG heruntergeladen');
         } catch (err) {
           console.error(err);
-          showToast('PNG-Export fehlgeschlagen (evtl. externes Bild ohne CORS)');
+          showToast('PNG-Export fehlgeschlagen (evtl. externes Bild ohne CORS – kopiere das Bild per Strg+V in die App)');
         }
       }
 
@@ -3245,20 +3628,147 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         a.remove();
       }
 
-      // ================= PRINT BUILDER =================
-      function cloneCardForPrint(sourceCardId, recipe) {
+      // ================= PRINT BUILDER & RECIPE SLOT PICKER =================
+      function getAllSelectableRecipes() {
+        const options = [
+          { key: 'current', label: `Aktuelle Karte: ${state.recipe.title || 'Ohne Titel'}`, recipe: state.recipe }
+        ];
+        state.repoRecipes.forEach((r, i) => {
+          options.push({ key: `repo:${i}`, label: `[Repo] ${r.title || 'Ohne Titel'}`, recipe: r });
+        });
+        state.collection.forEach((r, i) => {
+          options.push({ key: `local:${i}`, label: `[Lokal] ${r.title || 'Ohne Titel'}`, recipe: r });
+        });
+        return options;
+      }
+
+      function resolvePrintSlotRecipe(slotKey) {
+        if (!slotKey || slotKey === 'empty') return null;
+        const found = getAllSelectableRecipes().find((o) => o.key === slotKey);
+        return found ? clone(found.recipe) : clone(state.recipe);
+      }
+
+      function getBackSlotOrder(mode, flip) {
+        if (mode === 'a4-portrait-duplex') {
+          // Centered 1x3 on A4 Portrait: standard Long-Edge duplex maps [0,1,2] -> [0,1,2] directly!
+          return [0, 1, 2];
+        }
+        // 2x2 on A4 Landscape: Front is [0, 1] / [2, 3]
+        if (flip === 'short') return [1, 0, 3, 2]; // Left <-> Right (book flip)
+        if (flip === 'long') return [2, 3, 0, 1];  // Top <-> Bottom (calendar flip)
+        return [0, 1, 2, 3];                       // 1:1 no mirroring
+      }
+
+      function renderPrintDialogOptions() {
+        const mode = document.querySelector('input[name="printMode"]:checked')?.value || 'single-card';
+        const isMulti = mode === 'a4-duplex' || mode === 'a4-portrait-duplex';
+        $('duplexOptions').hidden = !isMulti;
+        if (!isMulti) return;
+
+        const isPortrait3 = mode === 'a4-portrait-duplex';
+        $('duplexFlipField').hidden = isPortrait3;
+
+        const slotLabels = isPortrait3
+          ? ['Platz 1 (Oben)', 'Platz 2 (Mitte)', 'Platz 3 (Unten)']
+          : ['Platz 1 (Oben links)', 'Platz 2 (Oben rechts)', 'Platz 3 (Unten links)', 'Platz 4 (Unten rechts)'];
+
+        const options = getAllSelectableRecipes();
+        const grid = $('printSlotsGrid');
+        grid.className = 'print-slots-grid' + (isPortrait3 ? ' cols-1' : '');
+        grid.innerHTML = '';
+
+        slotLabels.forEach((lbl, idx) => {
+          const field = document.createElement('div');
+          field.className = 'field';
+          field.style.marginBlockEnd = '0';
+
+          const labelEl = document.createElement('label');
+          labelEl.setAttribute('for', `printSlot_${idx}`);
+          labelEl.textContent = lbl;
+
+          const sel = document.createElement('select');
+          sel.id = `printSlot_${idx}`;
+          sel.className = 'input';
+          sel.style.padding = '0.38rem 0.55rem';
+          sel.style.fontSize = '0.82rem';
+
+          options.forEach((opt) => {
+            const o = document.createElement('option');
+            o.value = opt.key;
+            o.textContent = opt.label;
+            sel.appendChild(o);
+          });
+          const emptyOpt = document.createElement('option');
+          emptyOpt.value = 'empty';
+          emptyOpt.textContent = '— Leer lassen —';
+          sel.appendChild(emptyOpt);
+
+          const currentKey = state.printSlots[idx] || 'current';
+          sel.value = (currentKey === 'empty' || options.some((o) => o.key === currentKey)) ? currentKey : 'current';
+          state.printSlots[idx] = sel.value;
+
+          sel.addEventListener('change', (e) => {
+            state.printSlots[idx] = e.target.value;
+            renderDuplexDiagram();
+          });
+
+          field.append(labelEl, sel);
+          grid.appendChild(field);
+        });
+
+        renderDuplexDiagram();
+      }
+
+      function renderDuplexDiagram() {
+        const mode = document.querySelector('input[name="printMode"]:checked')?.value || 'a4-duplex';
+        const isPortrait3 = mode === 'a4-portrait-duplex';
+        const flip = $('duplexFlipSelect').value;
+        const count = isPortrait3 ? 3 : 4;
+        const slots = Array.from({ length: count }, (_, i) => resolvePrintSlotRecipe(state.printSlots[i]));
+        const backOrder = getBackSlotOrder(mode, flip);
+
+        const mkGrid = (title, items) => {
+          const box = document.createElement('div');
+          box.className = 'duplex-diagram-box';
+          const h = document.createElement('div');
+          h.className = 'duplex-diagram-title';
+          h.textContent = title;
+          const g = document.createElement('div');
+          g.className = 'duplex-mini-grid' + (isPortrait3 ? ' cols-1' : '');
+          items.forEach(({ num, rec }) => {
+            const cell = document.createElement('div');
+            cell.className = 'duplex-mini-cell' + (rec ? '' : ' empty');
+            cell.textContent = rec ? `${num}: ${rec.title || 'Rezept'}` : `${num}: Leer`;
+            g.appendChild(cell);
+          });
+          box.append(h, g);
+          return box;
+        };
+
+        const diagram = $('duplexDiagram');
+        diagram.innerHTML = '';
+        diagram.append(
+          mkGrid('Seite 1 · Vorderseiten', slots.map((rec, i) => ({ num: i + 1, rec }))),
+          mkGrid('Seite 2 · Rückseiten', backOrder.map((idx) => ({ num: idx + 1, rec: slots[idx] })))
+        );
+      }
+
+      function createPrintCardPair(recipe) {
         const clonedFront = $('frontCard').cloneNode(true);
         const clonedBack = $('backCard').cloneNode(true);
         clonedFront.removeAttribute('id');
         clonedBack.removeAttribute('id');
-        // Strip interactive hover hint
         clonedFront.querySelectorAll('.photo-hover-hint').forEach((el) => el.remove());
-        // Render specific recipe into these clones
         renderCardDataIntoDom(clonedFront, clonedBack, recipe, state.settings);
-        return sourceCardId === 'front' ? clonedFront : clonedBack;
+        return { front: clonedFront, back: clonedBack };
       }
 
       function wrapPrintCell(cardEl, withCropMarks) {
+        if (!cardEl) {
+          const empty = document.createElement('div');
+          empty.className = 'print-sheet-cell-empty';
+          return empty;
+        }
         const cell = document.createElement('div');
         cell.className = 'print-sheet-cell';
         cell.appendChild(cardEl);
@@ -3281,46 +3791,58 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
 
         if (mode === 'single-card') {
           pageStyle.textContent = '@media print { @page { size: 120mm 80mm; margin: 0; } }';
+          const pair = createPrintCardPair(state.recipe);
           const p1 = document.createElement('div');
           p1.className = 'print-page-card';
-          p1.appendChild(cloneCardForPrint('front', state.recipe));
+          p1.appendChild(pair.front);
 
           const p2 = document.createElement('div');
           p2.className = 'print-page-card';
-          p2.appendChild(cloneCardForPrint('back', state.recipe));
+          p2.appendChild(pair.back);
 
           printArea.append(p1, p2);
         } else if (mode === 'a4-portrait') {
           pageStyle.textContent = '@media print { @page { size: A4 portrait; margin: 0; } }';
+          const pair = createPrintCardPair(state.recipe);
           const sheet = document.createElement('div');
           sheet.className = 'print-sheet-a4-portrait';
-          sheet.appendChild(wrapPrintCell(cloneCardForPrint('front', state.recipe), withCrop));
-          sheet.appendChild(wrapPrintCell(cloneCardForPrint('back', state.recipe), withCrop));
+          sheet.appendChild(wrapPrintCell(pair.front, withCrop));
+          sheet.appendChild(wrapPrintCell(pair.back, withCrop));
           printArea.appendChild(sheet);
+        } else if (mode === 'a4-portrait-duplex') {
+          pageStyle.textContent = '@media print { @page { size: A4 portrait; margin: 0; } }';
+          const slots = [0, 1, 2].map((i) => resolvePrintSlotRecipe(state.printSlots[i]));
+          const pairs = slots.map((rec) => (rec ? createPrintCardPair(rec) : null));
+
+          const frontSheet = document.createElement('div');
+          frontSheet.className = 'print-sheet-a4-portrait-duplex';
+          pairs.forEach((p) => frontSheet.appendChild(wrapPrintCell(p ? p.front : null, withCrop)));
+
+          const backSheet = document.createElement('div');
+          backSheet.className = 'print-sheet-a4-portrait-duplex';
+          pairs.forEach((p) => backSheet.appendChild(wrapPrintCell(p ? p.back : null, withCrop)));
+
+          printArea.append(frontSheet, backSheet);
         } else if (mode === 'a4-duplex') {
           pageStyle.textContent = '@media print { @page { size: A4 landscape; margin: 0; } }';
           const flip = $('duplexFlipSelect').value;
-          const source = $('duplexSourceSelect').value;
-
-          let slots = [];
-          if (source === 'collection' && state.collection.length) {
-            slots = state.collection.slice(0, 4).map(clone);
-          }
-          while (slots.length < 4) slots.push(clone(state.recipe));
+          const slots = [0, 1, 2, 3].map((i) => resolvePrintSlotRecipe(state.printSlots[i]));
+          const pairs = slots.map((rec) => (rec ? createPrintCardPair(rec) : null));
 
           // Front page order: [0, 1] / [2, 3]
           const frontSheet = document.createElement('div');
           frontSheet.className = 'print-sheet-a4-landscape';
-          slots.forEach((rec) => {
-            frontSheet.appendChild(wrapPrintCell(cloneCardForPrint('front', rec), withCrop));
+          pairs.forEach((p) => {
+            frontSheet.appendChild(wrapPrintCell(p ? p.front : null, withCrop));
           });
 
-          // Mirrored back page order for exact duplex alignment
-          const backOrder = flip === 'short' ? [1, 0, 3, 2] : [2, 3, 0, 1];
+          // Exact mirrored back page order matching the selected duplex flip axis
+          const backOrder = getBackSlotOrder('a4-duplex', flip);
           const backSheet = document.createElement('div');
           backSheet.className = 'print-sheet-a4-landscape';
           backOrder.forEach((idx) => {
-            backSheet.appendChild(wrapPrintCell(cloneCardForPrint('back', slots[idx]), withCrop));
+            const p = pairs[idx];
+            backSheet.appendChild(wrapPrintCell(p ? p.back : null, withCrop));
           });
 
           printArea.append(frontSheet, backSheet);
@@ -3330,10 +3852,10 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         setTimeout(() => window.print(), 120);
       }
 
-      // ================= 1-CLICK BROWSER BOOKMARKLET (ZERO SERVER / ZERO CORS) =================
+      // ================= 1-CLICK BROWSER BOOKMARKLET (WITH LIVE SERVINGS SCALING) =================
       function buildBookmarkletCode(baseUrl) {
         const cleanBase = (baseUrl || window.location.href.split('?')[0].split('#')[0]).replace(/[?#].*$/, '');
-        const fn = `(()=>{const B=${JSON.stringify(cleanBase)};let r=null;const w=n=>{if(!n||r)return;if(Array.isArray(n)){n.forEach(w);return;}if(typeof n==='object'){const t=n['@type'];if(t==='Recipe'||(Array.isArray(t)&&t.includes('Recipe'))){r=n;return;}if(n['@graph'])w(n['@graph']);}};document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{w(JSON.parse(s.textContent));}catch(e){}});const c=x=>{const d=document.createElement('div');d.innerHTML=String(x||'');return d.textContent.replace(/\\s+/g,' ').trim();};const p=new URLSearchParams();if(r){if(r.name)p.set('title',c(r.name));const y=Array.isArray(r.recipeYield)?r.recipeYield[0]:r.recipeYield;if(y){const ys=c(y);p.set('servings',/^\\d+$/.test(ys)?'für '+ys+' Personen':ys);}if(Array.isArray(r.recipeIngredient))p.set('ingredients',r.recipeIngredient.map(c).filter(Boolean).join(';'));const st=[];const ws=x=>{if(!x)return;if(typeof x==='string')x.split(/\\r?\\n/).map(c).filter(Boolean).forEach(v=>st.push(v));else if(Array.isArray(x))x.forEach(ws);else if(typeof x==='object'){if(x.text)st.push(c(x.text));else if(x.itemListElement)ws(x.itemListElement);}};ws(r.recipeInstructions);if(st.length)p.set('steps',st.join('||'));if(r.image){const im=Array.isArray(r.image)?r.image[0]:r.image;const u=typeof im==='string'?im:(im.url||'');if(u)p.set('image',new URL(u,location.href).href);}}else{p.set('title',document.title.split(/[|\\-–]/)[0].trim());const og=document.querySelector('meta[property="og:image"]');if(og&&og.content)p.set('image',new URL(og.content,location.href).href);}const qs=p.toString();window.open(B+(qs.length>1800?'#':'?')+qs,'_blank');})();`;
+        const fn = `(()=>{const B=${JSON.stringify(cleanBase)};let r=null;const w=n=>{if(!n||r)return;if(Array.isArray(n)){n.forEach(w);return;}if(typeof n==='object'){const t=n['@type'];if(t==='Recipe'||(Array.isArray(t)&&t.includes('Recipe'))){r=n;return;}if(n['@graph'])w(n['@graph']);}};document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{w(JSON.parse(s.textContent));}catch(e){}});const c=x=>{const d=document.createElement('div');d.innerHTML=String(x||'');return d.textContent.replace(/\\s+/g,' ').trim();};const getDomPortions=()=>{const up=new URLSearchParams(location.search);for(const k of['portions','portionen','servings','personen','yield']){const v=Number(up.get(k));if(v>=1&&v<=99)return v;}const kw=/portion|serving|person|yield|calc|anzahl|menge|rechner/i;for(const inp of document.querySelectorAll('input')){const meta=(inp.name+' '+inp.id+' '+(inp.getAttribute('aria-label')||'')+' '+inp.className+' '+(inp.closest('[class],[id]')?.className||''));if((inp.type==='number'||inp.inputMode==='numeric'||kw.test(meta))&&kw.test(meta+(inp.parentElement?.textContent||''))){const v=Number(String(inp.value).replace(',','.'));if(v>=1&&v<=99)return v;}}const btns=[...document.querySelectorAll('button,[role="button"]')].filter(b=>/^(\\+|plus|erhöh|mehr)$/i.test(c(b.textContent)||'')||/plus|erhöh|increas|more|add/i.test((b.getAttribute('aria-label')||'')+' '+b.className));for(const b of btns){let el=b.parentElement;for(let d=0;d<3&&el;d++,el=el.parentElement){const txt=c(el.textContent);if(txt.length<45&&(/person|portion|stück|stk|glas|form/i.test(txt)||kw.test(el.className||''))){const m=txt.match(/\\b([1-9]\\d?)\\b/);if(m)return Number(m[1]);}}}for(const el of document.querySelectorAll('[data-servings],[data-portions]')){const v=Number(el.dataset.servings||el.dataset.portions);if(v>=1&&v<=99)return v;}return null;};const fmt=n=>{const r2=Math.round(n*100)/100;if(Math.abs(r2-Math.round(r2))<0.02)return String(Math.round(r2));const q=Math.round(r2*4)/4;if(Math.abs(r2-q)<0.03)return String(q);return String(Math.round(r2*10)/10);};const parseNum=s=>{const fr={'½':0.5,'¼':0.25,'¾':0.75,'⅓':0.333,'⅔':0.667};s=s.trim();if(fr[s])return fr[s];const mx=s.match(/^(\\d+)\\s*([½¼¾⅓⅔])$/);if(mx)return Number(mx[1])+fr[mx[2]];const sl=s.match(/^(\\d+)\\s*\\/\\s*(\\d+)$/);if(sl)return Number(sl[1])/Number(sl[2]);return Number(s.replace(',','.'));};const scaleLine=(line,f)=>{if(!f||Math.abs(f-1)<0.01)return line;return line.replace(/^((?:ca\\.?\\s*)?)(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾⅓⅔])?|\\d+\\/\\d+|[½¼¾⅓⅔])(?:(\\s*[-–]\\s*)(\\d+(?:[.,]\\d+)?|\\d+\\/\\d+|[½¼¾⅓⅔]))?(?=\\s|$)/i,(m,pre,n1,dash,n2)=>{const v1=parseNum(n1);if(!v1||isNaN(v1))return m;let out=pre+fmt(v1*f);if(dash&&n2){const v2=parseNum(n2);if(v2&&!isNaN(v2))out+=dash+fmt(v2*f);}return out;});};const p=new URLSearchParams();if(r){if(r.name)p.set('title',c(r.name));const y=Array.isArray(r.recipeYield)?r.recipeYield[0]:r.recipeYield;let yStr=y?c(y):'';const ldMatch=yStr.match(/(\\d+(?:[.,]\\d+)?)/);const ldNum=ldMatch?Number(ldMatch[1].replace(',','.')):null;const domNum=getDomPortions();let factor=1;if(domNum&&ldNum&&domNum!==ldNum){factor=domNum/ldNum;yStr=yStr?yStr.replace(ldMatch[1],String(domNum)):'für '+domNum+' Personen';}else if(!yStr&&domNum){yStr='für '+domNum+' Personen';}if(yStr)p.set('servings',/^\\d+$/.test(yStr)?'für '+yStr+' Personen':yStr);if(Array.isArray(r.recipeIngredient))p.set('ingredients',r.recipeIngredient.map(x=>scaleLine(c(x),factor)).filter(Boolean).join(';'));const st=[];const ws=x=>{if(!x)return;if(typeof x==='string')x.split(/\\r?\\n/).map(c).filter(Boolean).forEach(v=>st.push(v));else if(Array.isArray(x))x.forEach(ws);else if(typeof x==='object'){if(x.text)st.push(c(x.text));else if(x.itemListElement)ws(x.itemListElement);}};ws(r.recipeInstructions);if(st.length)p.set('steps',st.join('||'));if(r.image){const im=Array.isArray(r.image)?r.image[0]:r.image;const u=typeof im==='string'?im:(im.url||'');if(u)p.set('image',new URL(u,location.href).href);}}else{p.set('title',document.title.split(/[|\\-–]/)[0].trim());const og=document.querySelector('meta[property="og:image"]');if(og&&og.content)p.set('image',new URL(og.content,location.href).href);}const qs=p.toString();window.open(B+(qs.length>1800?'#':'?')+qs,'_blank');})();`;
         return 'javascript:' + fn;
       }
 
@@ -3411,13 +3933,71 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         $('inputServings').addEventListener('input', (e) => { state.recipe.servings = e.target.value; renderPreview(); });
         $('inputTip').addEventListener('input', (e) => { state.recipe.tip = e.target.value; renderPreview(); });
 
-        // Photo controls
+        // Photo controls + direct drag-to-pan & wheel-to-zoom on preview
         $('btnChoosePhoto').addEventListener('click', () => $('inputPhotoFile').click());
-        $('photoDropTarget').addEventListener('click', () => $('inputPhotoFile').click());
         $('inputPhotoFile').addEventListener('change', (e) => {
           if (e.target.files?.[0]) handleImageFile(e.target.files[0]);
           e.target.value = '';
         });
+
+        const dropTarget = $('photoDropTarget');
+        let dragState = null;
+
+        dropTarget.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          if (!state.recipe.image) {
+            $('inputPhotoFile').click();
+            return;
+          }
+          e.preventDefault();
+          dropTarget.setPointerCapture(e.pointerId);
+          dropTarget.classList.add('is-dragging');
+          dragState = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            origX: state.recipe.photoX ?? 50,
+            origY: state.recipe.photoY ?? 50,
+            rect: dropTarget.getBoundingClientRect()
+          };
+        });
+
+        dropTarget.addEventListener('pointermove', (e) => {
+          if (!dragState || e.pointerId !== dragState.pointerId) return;
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          const sensX = 140 / Math.max(120, dragState.rect.width);
+          const sensY = 140 / Math.max(120, dragState.rect.height);
+          const nextX = Math.max(0, Math.min(100, Math.round(dragState.origX - dx * sensX)));
+          const nextY = Math.max(0, Math.min(100, Math.round(dragState.origY - dy * sensY)));
+          state.recipe.photoX = nextX;
+          state.recipe.photoY = nextY;
+          $('inputPhotoX').value = nextX;
+          $('valX').textContent = `${nextX}%`;
+          $('inputPhotoY').value = nextY;
+          $('valY').textContent = `${nextY}%`;
+          renderPreview();
+        });
+
+        const endPhotoDrag = (e) => {
+          if (!dragState || e.pointerId !== dragState.pointerId) return;
+          dropTarget.classList.remove('is-dragging');
+          try { dropTarget.releasePointerCapture(e.pointerId); } catch (_) {}
+          dragState = null;
+        };
+        dropTarget.addEventListener('pointerup', endPhotoDrag);
+        dropTarget.addEventListener('pointercancel', endPhotoDrag);
+
+        dropTarget.addEventListener('wheel', (e) => {
+          if (!state.recipe.image) return;
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 6 : -6;
+          const nextZoom = Math.max(100, Math.min(220, (state.recipe.photoZoom ?? 100) + delta));
+          state.recipe.photoZoom = nextZoom;
+          $('inputPhotoZoom').value = nextZoom;
+          $('valZoom').textContent = `${nextZoom}%`;
+          renderPreview();
+        }, { passive: false });
 
         $('btnRemovePhoto').addEventListener('click', () => {
           state.recipe.image = '';
@@ -3454,7 +4034,6 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         });
 
         // Drag & drop photo onto preview card
-        const dropTarget = $('photoDropTarget');
         dropTarget.addEventListener('dragover', (e) => { e.preventDefault(); dropTarget.classList.add('drag-over'); });
         dropTarget.addEventListener('dragleave', () => dropTarget.classList.remove('drag-over'));
         dropTarget.addEventListener('drop', (e) => {
@@ -3549,6 +4128,22 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         });
 
         $('btnSaveCard').addEventListener('click', () => saveCurrentToCollection(true));
+
+        // Repo reload & .md file import
+        $('btnReloadRepo').addEventListener('click', () => loadRepoRecipes(true));
+        $('btnImportMd').addEventListener('click', () => $('inputMdFile').click());
+        $('inputMdFile').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.recipe = parseMarkdownRecipe(String(reader.result || ''), file.name);
+            syncFormFromRecipe();
+            showToast(`«${state.recipe.title}» aus ${file.name} geladen`);
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
 
         // JSON backup export/import
         $('btnExportJson').addEventListener('click', () => {
@@ -3661,24 +4256,33 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
 
         $('btnParseRawText').addEventListener('click', () => {
           const raw = $('inputRawPaste').value.trim();
-          if (!raw) { showToast('Bitte zuerst Text oder HTML einfügen'); return; }
+          if (!raw) { showToast('Bitte zuerst Text, Markdown oder HTML einfügen'); return; }
           state.recipe = parseRawRecipeText(raw);
           syncFormFromRecipe();
           $('importDialog').close();
           showToast(`«${state.recipe.title}» übernommen!`);
         });
 
-        // Print dialog
-        $('btnOpenPrint').addEventListener('click', () => $('printDialog').showModal());
+        // Print dialog with per-slot recipe selection & live duplex preview
+        $('btnOpenPrint').addEventListener('click', () => {
+          renderPrintDialogOptions();
+          $('printDialog').showModal();
+        });
         document.querySelectorAll('input[name="printMode"]').forEach((radio) => {
-          radio.addEventListener('change', () => {
-            $('duplexOptions').hidden = radio.value !== 'a4-duplex';
-          });
+          radio.addEventListener('change', renderPrintDialogOptions);
+        });
+        $('duplexFlipSelect').addEventListener('change', renderDuplexDiagram);
+        $('btnFillAllCurrent').addEventListener('click', () => {
+          state.printSlots = ['current', 'current', 'current', 'current'];
+          renderPrintDialogOptions();
         });
         $('btnConfirmPrint').addEventListener('click', executePrint);
 
-        // PNG Export dialog
+        // Export dialog (Markdown + 300 DPI PNG)
         $('btnOpenExport').addEventListener('click', () => $('exportDialog').showModal());
+        $('btnDownloadMd').addEventListener('click', () => downloadMarkdownFile(false));
+        $('btnDownloadMdAndImg').addEventListener('click', () => downloadMarkdownFile(true));
+        $('btnCopyMd').addEventListener('click', () => copyText(recipeToMarkdown(state.recipe), 'Markdown kopiert!'));
         $('btnDownloadBothPng').addEventListener('click', () => downloadPng('both'));
         $('btnDownloadFrontPng').addEventListener('click', () => downloadPng('front'));
         $('btnDownloadBackPng').addEventListener('click', () => downloadPng('back'));
@@ -3717,6 +4321,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
 
       wireEvents();
       syncFormFromRecipe();
+      loadRepoRecipes(false);
     })();
   </script>
 </body>
