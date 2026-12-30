@@ -1584,7 +1584,7 @@
       <div>
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <span class="version-pill" id="appVersion">v1.0.1</span>
+          <span class="version-pill" id="appVersion">v1.0.2</span>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -2610,7 +2610,7 @@
             const obj = JSON.parse(jsonParam);
             if (obj.title) base.title = String(obj.title);
             if (obj.servings) base.servings = String(obj.servings);
-            if (obj.image) base.image = String(obj.image);
+            if (obj.image) base.image = upgradeRecipeImageUrl(String(obj.image));
             if (obj.tip) base.tip = String(obj.tip);
             if (Array.isArray(obj.ingredients)) {
               base.ingredients = obj.ingredients.map((x) => {
@@ -2643,7 +2643,7 @@
         if (title) base.title = title.trim();
         if (servings) base.servings = servings.trim();
         if (tip !== null) base.tip = tip.trim();
-        if (image) base.image = image.trim();
+        if (image) base.image = upgradeRecipeImageUrl(image.trim());
 
         if (ingRaw) {
           const sep = ingRaw.includes('\n') ? /\r?\n/ : /;/;
@@ -2725,6 +2725,39 @@ Regeln:
 ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|ZUTAT;MENGE|ZUTAT;---;MENGE|ZUTAT>&steps=<SCHRITT 1||SCHRITT 2||SCHRITT 3>&tip=<OPTIONALER TIPP>&image=<BILD-URL FALLS VORHANDEN>`;
       }
 
+      // ================= HIGH-RES IMAGE URL HELPERS =================
+      function upgradeRecipeImageUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (!trimmed || trimmed.startsWith('data:')) return trimmed;
+        return trimmed.replace(
+          /(recipeimages\.migros\.ch\/[^?#]*?\/)(?:resize-width|v-w)-(\d+)\//i,
+          (match, prefix, widthStr) => (Number(widthStr) < 1200 ? `${prefix}resize-width-1920/` : match)
+        );
+      }
+
+      function pickBestJsonLdImage(rawImage) {
+        if (!rawImage) return '';
+        const items = (Array.isArray(rawImage) ? rawImage : [rawImage]).map((entry) => {
+          if (typeof entry === 'string') return { url: entry, width: 0 };
+          if (entry && typeof entry === 'object') {
+            const w = Number(entry.width?.value ?? entry.width) || 0;
+            return { url: entry.url || entry.contentUrl || '', width: w };
+          }
+          return { url: '', width: 0 };
+        }).filter((item) => item.url);
+        if (!items.length) return '';
+        const score = (item) => {
+          const u = item.url;
+          const arBonus = /(?:^|[-_/])(1[-x]1|4[-x]3|3[-x]4|2[-x]3)(?:[-_/.]|$)/i.test(u)
+            ? 500
+            : (/(?:^|[-_/])16[-x]9(?:[-_/.]|$)/i.test(u) ? -200 : 0);
+          return item.width * 10 + arBonus;
+        };
+        items.sort((a, b) => score(b) - score(a));
+        return upgradeRecipeImageUrl(items[0].url);
+      }
+
       // ================= SMART RAW TEXT / HTML PARSER =================
       function extractRecipeFromJsonLd(htmlText) {
         const regex = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
@@ -2770,8 +2803,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         extractSteps(r.recipeInstructions);
         if (steps.length) out.steps = steps;
         if (r.image) {
-          const img = Array.isArray(r.image) ? r.image[0] : r.image;
-          out.image = typeof img === 'string' ? img : (img.url || '');
+          out.image = pickBestJsonLdImage(r.image);
         }
         return out;
       }
@@ -3978,10 +4010,10 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         setTimeout(() => window.print(), 120);
       }
 
-      // ================= 1-CLICK BROWSER BOOKMARKLET (WITH LIVE SERVINGS SCALING FOR BETTY BOSSI, MIGUSTO, FOOBY, SWISSMILK, CHEFKOCH) =================
+      // ================= 1-CLICK BROWSER BOOKMARKLET (LIVE SERVINGS + HIGH-RES IMAGE SELECTION) =================
       function buildBookmarkletCode(baseUrl) {
         const cleanBase = (baseUrl || window.location.href.split('?')[0].split('#')[0]).replace(/[?#].*$/, '');
-        const fn = `(()=>{const B=${JSON.stringify(cleanBase)};let r=null;const w=n=>{if(!n||r)return;if(Array.isArray(n)){n.forEach(w);return;}if(typeof n==='object'){const t=n['@type'];if(t==='Recipe'||(Array.isArray(t)&&t.includes('Recipe'))){r=n;return;}if(n['@graph'])w(n['@graph']);}};document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{w(JSON.parse(s.textContent));}catch(e){}});const c=x=>{const d=document.createElement('div');d.innerHTML=String(x||'');return d.textContent.replace(/\\s+/g,' ').trim();};const okN=v=>{const n=Number(String(v||'').replace(',','.'));return(n>=1&&n<=99)?n:null;};const getDomPortions=()=>{const up=new URLSearchParams(location.search);for(const k of['portions','portionen','servings','personen','yield']){const n=okN(up.get(k));if(n)return n;}const bb=document.querySelector('[data-testid="personcounter-count"],output[id*="counter" i],output[class*="count" i]');if(bb){const m=c(bb.textContent).match(/(\\d+(?:[.,]\\d+)?)/);const n=m&&okN(m[1]);if(n)return n;}const mdx=document.querySelector('mdx-select[selected-item],mdx-select[name="availableSizes"]');if(mdx){const n=okN(mdx.getAttribute('selected-item'))||okN(mdx.shadowRoot?.querySelector('input')?.value);if(n)return n;}const kw=/portion|serving|person|yield|calc|anzahl|menge|rechner|size/i;for(const sel of document.querySelectorAll('select')){const meta=(sel.name+' '+sel.id+' '+(sel.getAttribute('aria-label')||'')+' '+sel.className+' '+(sel.parentElement?.textContent||''));if(kw.test(meta)){const m=String(sel.value).match(/(\\d+(?:[.,]\\d+)?)/);const n=m&&okN(m[1]);if(n)return n;}}for(const inp of document.querySelectorAll('input')){const meta=(inp.name+' '+inp.id+' '+(inp.getAttribute('aria-label')||'')+' '+inp.className+' '+(inp.closest('[class],[id]')?.className||''));if((inp.type==='number'||inp.inputMode==='numeric'||kw.test(meta))&&kw.test(meta+(inp.parentElement?.textContent||''))){const n=okN(inp.value);if(n)return n;}}for(const a of document.querySelectorAll('a[href*="requestedQuantity="],a[href*="number-of-portions="]')){try{const u=new URL(a.href,location.href);const n=okN(u.searchParams.get('requestedQuantity'))||okN(u.searchParams.get('number-of-portions'));if(n)return n;}catch(e){}}const btns=[...document.querySelectorAll('button,[role="button"]')].filter(b=>/^(\\+|plus|mehr)$/i.test(c(b.textContent)||'')||/plus|erhöh|increas|increment|more|add/i.test((b.getAttribute('aria-label')||'')+' '+(b.getAttribute('data-testid')||'')+' '+b.className+' '+c(b.textContent))||b.querySelector('use[href*="plus"]'));for(const b of btns){let el=b.parentElement;for(let d=0;d<3&&el;d++,el=el.parentElement){const txt=c(el.textContent);if(txt.length<120&&(/person|portion|stück|stk|glas|form/i.test(txt)||kw.test(el.className||''))){const out=el.querySelector('output,input,[data-testid*="count"]');const src=out?(out.value||c(out.textContent)):txt;const m=src.match(/\\b([1-9]\\d?)\\b/);if(m)return Number(m[1]);}}}for(const el of document.querySelectorAll('[data-servings],[data-portions]')){const n=okN(el.dataset.servings||el.dataset.portions);if(n)return n;}return null;};const fmt=n=>{const r2=Math.round(n*100)/100;if(Math.abs(r2-Math.round(r2))<0.02)return String(Math.round(r2));const q=Math.round(r2*4)/4;if(Math.abs(r2-q)<0.03)return String(q);return String(Math.round(r2*10)/10);};const parseNum=s=>{const fr={'½':0.5,'¼':0.25,'¾':0.75,'⅓':0.333,'⅔':0.667};s=s.trim();if(fr[s])return fr[s];const mx=s.match(/^(\\d+)\\s*([½¼¾⅓⅔])$/);if(mx)return Number(mx[1])+fr[mx[2]];const sl=s.match(/^(\\d+)\\s*\\/\\s*(\\d+)$/);if(sl)return Number(sl[1])/Number(sl[2]);return Number(s.replace(',','.'));};const scaleLine=(line,f)=>{if(!f||Math.abs(f-1)<0.01)return line;return line.replace(/^((?:ca\\.?\\s*)?)(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾⅓⅔])?|\\d+\\/\\d+|[½¼¾⅓⅔])(?:(\\s*[-–]\\s*)(\\d+(?:[.,]\\d+)?|\\d+\\/\\d+|[½¼¾⅓⅔]))?(?=\\s|$)/i,(m,pre,n1,dash,n2)=>{const v1=parseNum(n1);if(!v1||isNaN(v1))return m;let out=pre+fmt(v1*f);if(dash&&n2){const v2=parseNum(n2);if(v2&&!isNaN(v2))out+=dash+fmt(v2*f);}return out;});};const p=new URLSearchParams();if(r){if(r.name)p.set('title',c(r.name));const y=Array.isArray(r.recipeYield)?r.recipeYield[0]:r.recipeYield;let yStr=y?c(y):'';const ldMatch=yStr.match(/(\\d+(?:[.,]\\d+)?)/);const ldNum=ldMatch?Number(ldMatch[1].replace(',','.')):null;const domNum=getDomPortions();let factor=1;if(domNum&&ldNum&&domNum!==ldNum){factor=domNum/ldNum;yStr=yStr?yStr.replace(ldMatch[1],String(domNum)):'für '+domNum+' Personen';}else if(!yStr&&domNum){yStr='für '+domNum+' Personen';}if(yStr)p.set('servings',/^\\d+$/.test(yStr)?'für '+yStr+' Personen':yStr);if(Array.isArray(r.recipeIngredient))p.set('ingredients',r.recipeIngredient.map(x=>scaleLine(c(x),factor)).filter(Boolean).join(';'));const st=[];const ws=x=>{if(!x)return;if(typeof x==='string')x.split(/\\r?\\n/).map(c).filter(Boolean).forEach(v=>st.push(v));else if(Array.isArray(x))x.forEach(ws);else if(typeof x==='object'){if(x.text)st.push(c(x.text));else if(x.itemListElement)ws(x.itemListElement);}};ws(r.recipeInstructions);if(st.length)p.set('steps',st.join('||'));if(r.image){const im=Array.isArray(r.image)?r.image[0]:r.image;const u=typeof im==='string'?im:(im.url||'');if(u)p.set('image',new URL(u,location.href).href);}}else{p.set('title',document.title.split(/[|\\-–]/)[0].trim());const og=document.querySelector('meta[property="og:image"]');if(og&&og.content)p.set('image',new URL(og.content,location.href).href);}const qs=p.toString();window.open(B+(qs.length>1800?'#':'?')+qs,'_blank');})();`;
+        const fn = `(()=>{const B=${JSON.stringify(cleanBase)};let r=null;const w=n=>{if(!n||r)return;if(Array.isArray(n)){n.forEach(w);return;}if(typeof n==='object'){const t=n['@type'];if(t==='Recipe'||(Array.isArray(t)&&t.includes('Recipe'))){r=n;return;}if(n['@graph'])w(n['@graph']);}};document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{w(JSON.parse(s.textContent));}catch(e){}});const c=x=>{const d=document.createElement('div');d.innerHTML=String(x||'');return d.textContent.replace(/\\s+/g,' ').trim();};const okN=v=>{const n=Number(String(v||'').replace(',','.'));return(n>=1&&n<=99)?n:null;};const getDomPortions=()=>{const up=new URLSearchParams(location.search);for(const k of['portions','portionen','servings','personen','yield']){const n=okN(up.get(k));if(n)return n;}const bb=document.querySelector('[data-testid="personcounter-count"],output[id*="counter" i],output[class*="count" i]');if(bb){const m=c(bb.textContent).match(/(\\d+(?:[.,]\\d+)?)/);const n=m&&okN(m[1]);if(n)return n;}const mdx=document.querySelector('mdx-select[selected-item],mdx-select[name="availableSizes"]');if(mdx){const n=okN(mdx.getAttribute('selected-item'))||okN(mdx.shadowRoot?.querySelector('input')?.value);if(n)return n;}const kw=/portion|serving|person|yield|calc|anzahl|menge|rechner|size/i;for(const sel of document.querySelectorAll('select')){const meta=(sel.name+' '+sel.id+' '+(sel.getAttribute('aria-label')||'')+' '+sel.className+' '+(sel.parentElement?.textContent||''));if(kw.test(meta)){const m=String(sel.value).match(/(\\d+(?:[.,]\\d+)?)/);const n=m&&okN(m[1]);if(n)return n;}}for(const inp of document.querySelectorAll('input')){const meta=(inp.name+' '+inp.id+' '+(inp.getAttribute('aria-label')||'')+' '+inp.className+' '+(inp.closest('[class],[id]')?.className||''));if((inp.type==='number'||inp.inputMode==='numeric'||kw.test(meta))&&kw.test(meta+(inp.parentElement?.textContent||''))){const n=okN(inp.value);if(n)return n;}}for(const a of document.querySelectorAll('a[href*="requestedQuantity="],a[href*="number-of-portions="]')){try{const u=new URL(a.href,location.href);const n=okN(u.searchParams.get('requestedQuantity'))||okN(u.searchParams.get('number-of-portions'));if(n)return n;}catch(e){}}const btns=[...document.querySelectorAll('button,[role="button"]')].filter(b=>/^(\\+|plus|mehr)$/i.test(c(b.textContent)||'')||/plus|erhöh|increas|increment|more|add/i.test((b.getAttribute('aria-label')||'')+' '+(b.getAttribute('data-testid')||'')+' '+b.className+' '+c(b.textContent))||b.querySelector('use[href*="plus"]'));for(const b of btns){let el=b.parentElement;for(let d=0;d<3&&el;d++,el=el.parentElement){const txt=c(el.textContent);if(txt.length<120&&(/person|portion|stück|stk|glas|form/i.test(txt)||kw.test(el.className||''))){const out=el.querySelector('output,input,[data-testid*="count"]');const src=out?(out.value||c(out.textContent)):txt;const m=src.match(/\\b([1-9]\\d?)\\b/);if(m)return Number(m[1]);}}}for(const el of document.querySelectorAll('[data-servings],[data-portions]')){const n=okN(el.dataset.servings||el.dataset.portions);if(n)return n;}return null;};const fmt=n=>{const r2=Math.round(n*100)/100;if(Math.abs(r2-Math.round(r2))<0.02)return String(Math.round(r2));const q=Math.round(r2*4)/4;if(Math.abs(r2-q)<0.03)return String(q);return String(Math.round(r2*10)/10);};const parseNum=s=>{const fr={'½':0.5,'¼':0.25,'¾':0.75,'⅓':0.333,'⅔':0.667};s=s.trim();if(fr[s])return fr[s];const mx=s.match(/^(\\d+)\\s*([½¼¾⅓⅔])$/);if(mx)return Number(mx[1])+fr[mx[2]];const sl=s.match(/^(\\d+)\\s*\\/\\s*(\\d+)$/);if(sl)return Number(sl[1])/Number(sl[2]);return Number(s.replace(',','.'));};const scaleLine=(line,f)=>{if(!f||Math.abs(f-1)<0.01)return line;return line.replace(/^((?:ca\\.?\\s*)?)(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾⅓⅔])?|\\d+\\/\\d+|[½¼¾⅓⅔])(?:(\\s*[-–]\\s*)(\\d+(?:[.,]\\d+)?|\\d+\\/\\d+|[½¼¾⅓⅔]))?(?=\\s|$)/i,(m,pre,n1,dash,n2)=>{const v1=parseNum(n1);if(!v1||isNaN(v1))return m;let out=pre+fmt(v1*f);if(dash&&n2){const v2=parseNum(n2);if(v2&&!isNaN(v2))out+=dash+fmt(v2*f);}return out;});};const hiRes=u=>{if(!u)return '';try{u=new URL(u,location.href).href;}catch(e){return '';}return u.replace(/(recipeimages\\.migros\\.ch\\/[^?#]*?\\/)(?:resize-width|v-w)-(\\d+)\\//i,(m,pre,w)=>Number(w)<1200?pre+'resize-width-1920/':m);};const parseSet=ss=>{const out=[];String(ss||'').split(',').forEach(part=>{const m=part.trim().match(/^(\\S+)\\s+(\\d+)w$/i);if(m)out.push({u:m[1],w:Number(m[2])});});return out;};const fromSrcset=img=>{if(!img)return '';let cand=parseSet(img.getAttribute('srcset'));if(!cand.length&&img.closest){const pic=img.closest('picture');if(pic)pic.querySelectorAll('source[srcset]').forEach(s=>{cand=cand.concat(parseSet(s.getAttribute('srcset')));});}if(cand.length){const ideal=cand.filter(x=>x.w>=1600&&x.w<=2400).sort((a,b)=>a.w-b.w);if(ideal.length)return hiRes(ideal[0].u);const mid=cand.filter(x=>x.w>=1200&&x.w<=2400).sort((a,b)=>b.w-a.w);if(mid.length)return hiRes(mid[0].u);cand.sort((a,b)=>b.w-a.w);return hiRes(cand[0].u);}return hiRes(img.currentSrc||img.getAttribute('src')||img.src||'');};const pickLdImg=im=>{if(!im)return '';const arr=(Array.isArray(im)?im:[im]).map(x=>{if(typeof x==='string')return{u:x,w:0};if(x&&typeof x==='object')return{u:x.url||x.contentUrl||'',w:Number(x.width?.value??x.width)||0};return{u:'',w:0};}).filter(x=>x.u);if(!arr.length)return '';const score=x=>{const u=x.u;const ar=/(?:^|[-_/])(1[-x]1|4[-x]3|3[-x]4|2[-x]3)(?:[-_/.]|$)/i.test(u)?500:(/(?:^|[-_/])16[-x]9(?:[-_/.]|$)/i.test(u)?-200:0);return x.w*10+ar;};arr.sort((a,b)=>score(b)-score(a));return hiRes(arr[0].u);};const pickImage=rec=>{const migHero=document.querySelector('img.recipe-print-stage-image,img[src*="recipeimages.migros.ch"],img[srcset*="recipeimages.migros.ch"]');if(migHero){const mu=fromSrcset(migHero);if(mu)return mu;}const ld=rec&&rec.image?pickLdImg(rec.image):'';const ogEl=document.querySelector('meta[property="og:image"],meta[name="twitter:image"]');const og=ogEl&&ogEl.content?hiRes(ogEl.content):'';if(ld&&!/(?:resize-width-|v-w-|width=|w=)(?:[1-4]\\d\\d|5\\d\\d)\\b/i.test(ld))return ld;const hero=[...document.querySelectorAll('main img,article img,picture img,img')].find(im=>{const rc=im.getBoundingClientRect();return(im.naturalWidth>=600||rc.width>=300)&&(im.getAttribute('srcset')||im.src);});const hu=hero?fromSrcset(hero):'';return hu||ld||og;};const p=new URLSearchParams();if(r){if(r.name)p.set('title',c(r.name));const y=Array.isArray(r.recipeYield)?r.recipeYield[0]:r.recipeYield;let yStr=y?c(y):'';const ldMatch=yStr.match(/(\\d+(?:[.,]\\d+)?)/);const ldNum=ldMatch?Number(ldMatch[1].replace(',','.')):null;const domNum=getDomPortions();let factor=1;if(domNum&&ldNum&&domNum!==ldNum){factor=domNum/ldNum;yStr=yStr?yStr.replace(ldMatch[1],String(domNum)):'für '+domNum+' Personen';}else if(!yStr&&domNum){yStr='für '+domNum+' Personen';}if(yStr)p.set('servings',/^\\d+$/.test(yStr)?'für '+yStr+' Personen':yStr);if(Array.isArray(r.recipeIngredient))p.set('ingredients',r.recipeIngredient.map(x=>scaleLine(c(x),factor)).filter(Boolean).join(';'));const st=[];const ws=x=>{if(!x)return;if(typeof x==='string')x.split(/\\r?\\n/).map(c).filter(Boolean).forEach(v=>st.push(v));else if(Array.isArray(x))x.forEach(ws);else if(typeof x==='object'){if(x.text)st.push(c(x.text));else if(x.itemListElement)ws(x.itemListElement);}};ws(r.recipeInstructions);if(st.length)p.set('steps',st.join('||'));const imgUrl=pickImage(r);if(imgUrl)p.set('image',imgUrl);}else{p.set('title',document.title.split(/[|\\-–]/)[0].trim());const imgUrl=pickImage(null);if(imgUrl)p.set('image',imgUrl);}const qs=p.toString();window.open(B+(qs.length>1800?'#':'?')+qs,'_blank');})();`;
         return 'javascript:' + fn;
       }
 
@@ -4132,7 +4164,8 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         });
 
         $('inputPhotoUrl').addEventListener('change', (e) => {
-          const val = e.target.value.trim();
+          const val = upgradeRecipeImageUrl(e.target.value.trim());
+          e.target.value = val;
           state.recipe.image = val;
           renderPreview();
         });
