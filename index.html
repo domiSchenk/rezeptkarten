@@ -520,6 +520,8 @@
       user-select: none;
       --front-scale: 1;
       --back-scale: 1;
+      --back-ing-scale: 1;
+      --back-steps-scale: 1;
       --card-accent: #b49b7c;
       --card-line: #d6c8b6;
       --card-frame: #e5dccf;
@@ -545,6 +547,7 @@
       inset: 0;
       display: grid;
       grid-template-columns: 43.5% 56.5%;
+      grid-template-rows: minmax(0, 1fr);
       background: #ffffff;
     }
 
@@ -674,7 +677,7 @@
     .editorial-rule {
       block-size: 0.22cqi;
       background: var(--card-accent);
-      margin-block: 1.5cqi 2.1cqi;
+      margin-block: calc(1.4cqi * var(--front-scale)) calc(1.9cqi * var(--front-scale));
       flex-shrink: 0;
     }
 
@@ -690,14 +693,14 @@
     .ingredients-header {
       background: var(--card-sand);
       border-radius: 1.2cqi;
-      padding: 1.45cqi 2.1cqi 1.35cqi;
+      padding: calc(1.35cqi * var(--front-scale)) 2.1cqi calc(1.25cqi * var(--front-scale));
       flex-shrink: 0;
     }
 
     .recipe-card.minimal-ink .ingredients-header {
       border-radius: 0;
       padding-inline: 0.4cqi;
-      border-block-end: 0.18cqi solid var(--card-line);
+      border-block-end: 1px solid var(--card-line);
     }
 
     .ingredients-heading {
@@ -710,7 +713,7 @@
     }
 
     .ingredients-servings {
-      margin: 0.25cqi 0 0;
+      margin: calc(0.25cqi * var(--front-scale)) 0 0;
       font-size: calc(1.92cqi * var(--front-scale));
       color: var(--card-ink-soft);
       line-height: 1.15;
@@ -719,11 +722,11 @@
     .ingredients-body {
       flex: 1;
       background: #ffffff;
-      padding: 1.5cqi 1.6cqi 1.2cqi;
+      padding: calc(1.35cqi * var(--front-scale)) 1.6cqi calc(0.9cqi * var(--front-scale));
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: calc(0.62cqi * var(--front-scale));
+      gap: calc(0.56cqi * var(--front-scale) * var(--front-scale));
       min-block-size: 0;
     }
 
@@ -733,7 +736,7 @@
       column-gap: 2cqi;
       align-items: baseline;
       font-size: calc(2.02cqi * var(--front-scale));
-      line-height: 1.22;
+      line-height: 1.18;
       color: var(--card-ink);
     }
 
@@ -754,7 +757,7 @@
       block-size: 0;
       border-block-start: 1px solid var(--card-line);
       background: transparent;
-      margin-block: calc(0.42cqi * var(--front-scale));
+      margin-block: calc(0.36cqi * var(--front-scale) * var(--front-scale));
       flex-shrink: 0;
     }
 
@@ -781,55 +784,63 @@
       flex: 1;
       display: grid;
       grid-template-columns: 29% 1px 1fr;
+      grid-template-rows: minmax(0, 1fr);
       column-gap: 2.9cqi;
       min-block-size: 0;
       overflow: clip;
     }
 
     .back-col-heading {
-      margin: 0 0 1.55cqi;
+      margin: 0 0 calc(1.45cqi * var(--back-steps-scale));
       font-family: var(--font-serif);
-      font-size: calc(2.85cqi * var(--back-scale));
+      font-size: calc(2.85cqi * var(--back-steps-scale));
       font-weight: 600;
       line-height: 1.1;
       color: var(--card-ink);
+      flex-shrink: 0;
+    }
+
+    .back-ingredients-col .back-col-heading {
+      margin-block-end: calc(1.45cqi * var(--back-ing-scale));
+      font-size: calc(2.85cqi * var(--back-ing-scale));
     }
 
     .back-ingredients-col {
       display: flex;
       flex-direction: column;
       min-block-size: 0;
+      overflow: clip;
     }
 
     .back-ing-list {
       display: flex;
       flex-direction: column;
-      gap: calc(0.74cqi * var(--back-scale));
+      gap: calc(0.68cqi * var(--back-ing-scale) * var(--back-ing-scale));
     }
 
     .back-ing-item {
-      font-size: calc(1.96cqi * var(--back-scale));
-      line-height: 1.24;
+      font-size: calc(1.96cqi * var(--back-ing-scale));
+      line-height: 1.2;
       color: var(--card-ink-soft);
       display: flex;
       align-items: baseline;
-      gap: 1.1cqi;
+      gap: calc(1.05cqi * var(--back-ing-scale));
     }
 
     .back-ing-dot {
-      inline-size: 0.65cqi;
-      block-size: 0.65cqi;
+      inline-size: calc(0.65cqi * var(--back-ing-scale));
+      block-size: calc(0.65cqi * var(--back-ing-scale));
       border-radius: 50%;
       background: var(--card-accent);
       flex-shrink: 0;
-      transform: translateY(-0.22cqi);
+      transform: translateY(calc(-0.22cqi * var(--back-ing-scale)));
     }
 
     .back-ing-divider {
       block-size: 0;
       border-block-start: 1px solid var(--card-line);
       background: transparent;
-      margin-block: calc(0.38cqi * var(--back-scale));
+      margin-block: calc(0.34cqi * var(--back-ing-scale) * var(--back-ing-scale));
       flex-shrink: 0;
     }
 
@@ -844,6 +855,7 @@
       display: flex;
       flex-direction: column;
       min-block-size: 0;
+      overflow: clip;
     }
 
     .steps-list {
@@ -856,10 +868,10 @@
 
     .step-item {
       display: grid;
-      grid-template-columns: calc(3.75cqi * var(--back-scale)) 1fr;
+      grid-template-columns: calc(3.75cqi * var(--back-steps-scale)) 1fr;
       column-gap: 1.85cqi;
       align-items: start;
-      padding-block: calc(1.3cqi * var(--back-scale));
+      padding-block: calc(1.2cqi * var(--back-steps-scale) * var(--back-steps-scale));
       border-block-end: 1px solid #e2d8c9;
     }
 
@@ -869,19 +881,19 @@
 
     .step-item:last-child {
       border-block-end: none;
-      padding-block-end: 0.4cqi;
+      padding-block-end: 0.35cqi;
     }
 
     .step-badge {
-      inline-size: calc(3.75cqi * var(--back-scale));
-      block-size: calc(3.75cqi * var(--back-scale));
+      inline-size: calc(3.75cqi * var(--back-steps-scale));
+      block-size: calc(3.75cqi * var(--back-steps-scale));
       border-radius: 50%;
       background: var(--card-accent);
       color: #ffffff;
       font-family: var(--font-ui);
       font-weight: 600;
       font-variant-numeric: lining-nums tabular-nums;
-      font-size: calc(2.05cqi * var(--back-scale));
+      font-size: calc(2.05cqi * var(--back-steps-scale));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -892,8 +904,8 @@
 
     .step-text {
       margin: 0;
-      font-size: calc(2.02cqi * var(--back-scale));
-      line-height: 1.32;
+      font-size: calc(2.02cqi * var(--back-steps-scale));
+      line-height: 1.28;
       color: var(--card-ink);
       overflow-wrap: break-word;
     }
@@ -902,7 +914,7 @@
     .tip-banner {
       position: relative;
       margin-block-start: auto;
-      padding-block-start: 1.2cqi;
+      padding-block-start: calc(1.0cqi * var(--back-steps-scale));
       flex-shrink: 0;
     }
 
@@ -915,8 +927,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1.25cqi 3.2cqi;
-      min-block-size: 5.5cqi;
+      padding: calc(1.15cqi * var(--back-steps-scale)) 3.2cqi;
+      min-block-size: calc(5.2cqi * var(--back-steps-scale));
     }
 
     .tip-brush-svg {
@@ -942,7 +954,7 @@
 
     .tip-label {
       font-family: var(--font-script);
-      font-size: calc(3.2cqi * var(--back-scale));
+      font-size: calc(3.2cqi * var(--back-steps-scale));
       font-weight: 600;
       font-style: italic;
       letter-spacing: 0.01em;
@@ -950,7 +962,7 @@
 
     .tip-text {
       font-family: var(--font-serif);
-      font-size: calc(2.05cqi * var(--back-scale));
+      font-size: calc(2.05cqi * var(--back-steps-scale));
       font-weight: 500;
     }
 
@@ -1482,6 +1494,25 @@
       display: none;
     }
 
+    /* Off-screen 120x80mm host used to compute exact auto-fit scales before printing */
+    #printMeasureHost {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 120mm;
+      height: 80mm;
+      visibility: hidden;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    #printMeasureHost .recipe-card {
+      width: 120mm !important;
+      height: 80mm !important;
+      max-width: none !important;
+    }
+
     @media print {
       * {
         -webkit-print-color-adjust: exact !important;
@@ -1684,7 +1715,7 @@
       <div>
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes anzeigen" aria-haspopup="dialog">v1.1.0</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes anzeigen" aria-haspopup="dialog">v1.1.1</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -2249,6 +2280,7 @@
 
   <!-- PRINT CONTAINER (HIDDEN ON SCREEN) -->
   <div id="printArea" aria-hidden="true"></div>
+  <div id="printMeasureHost" aria-hidden="true"></div>
 
   <!-- STATUS TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2997,7 +3029,7 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         cardEl.classList.toggle('no-frame', !settings.showFrame);
       }
 
-      function renderCardDataIntoDom(frontCardEl, backCardEl, recipe, settings) {
+      function renderCardDataIntoDom(frontCardEl, backCardEl, recipe, settings, options = {}) {
         applyCardSettingsToElement(frontCardEl, settings);
         applyCardSettingsToElement(backCardEl, settings);
 
@@ -3106,46 +3138,88 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         tipTextEl.textContent = tipVal;
 
         // Auto-fit scale computation
-        computeCardScale(frontCardEl, backCardEl, settings.density);
+        computeCardScale(frontCardEl, backCardEl, settings.density, options);
       }
 
-      function computeCardScale(frontCardEl, backCardEl, density) {
+      function computeCardScale(frontCardEl, backCardEl, density, options = {}) {
         const presetMap = { large: 1.07, standard: 1.0, compact: 0.84 };
         if (density !== 'auto') {
           const s = presetMap[density] || 1.0;
           frontCardEl.style.setProperty('--front-scale', s);
           backCardEl.style.setProperty('--back-scale', s);
+          backCardEl.style.setProperty('--back-ing-scale', s);
+          backCardEl.style.setProperty('--back-steps-scale', s);
           if (frontCardEl === $('frontCard')) $('overflowWarning').hidden = true;
           return;
         }
 
+        const minScale = 0.42;
+        const step = 0.02;
+        const margin = options.forPrint ? 3 : 1;
         let shrunk = false;
 
-        // Front auto-fit
-        let fScale = 1.0;
-        frontCardEl.style.setProperty('--front-scale', fScale);
-        const ingBody = frontCardEl.querySelector('.ingredients-body');
-        const frontContent = frontCardEl.querySelector('.card-front-content');
-        while (fScale > 0.68 && (ingBody.scrollHeight > ingBody.clientHeight + 2 || frontContent.scrollHeight > frontContent.clientHeight + 2)) {
-          fScale = +(fScale - 0.04).toFixed(2);
+        const overflowsBox = (container, innerEl) => {
+          if (!container || container.clientHeight <= 0) return false;
+          if (container.scrollHeight > container.clientHeight - (margin > 1 ? 1 : 0) + 1) return true;
+          if (innerEl && innerEl.lastElementChild) {
+            const cRect = container.getBoundingClientRect();
+            const lRect = innerEl.lastElementChild.getBoundingClientRect();
+            if (lRect.bottom > cRect.bottom - margin) return true;
+          }
+          return false;
+        };
+
+        // Front auto-fit (only measure when rendered in layout)
+        if (frontCardEl.clientWidth > 0 && frontCardEl.clientHeight > 0) {
+          let fScale = 1.0;
           frontCardEl.style.setProperty('--front-scale', fScale);
-          shrunk = true;
+          const ingBody = frontCardEl.querySelector('.ingredients-body');
+          const frontContent = frontCardEl.querySelector('.card-front-content');
+          while (fScale > minScale && (
+            overflowsBox(ingBody, ingBody) ||
+            overflowsBox(frontContent, ingBody)
+          )) {
+            fScale = +(fScale - step).toFixed(2);
+            frontCardEl.style.setProperty('--front-scale', fScale);
+            shrunk = true;
+          }
         }
 
-        // Back auto-fit
-        let bScale = 1.0;
-        backCardEl.style.setProperty('--back-scale', bScale);
-        const backCols = backCardEl.querySelector('.back-columns');
-        const backStepsCol = backCardEl.querySelector('.back-steps-col');
-        const backIngCol = backCardEl.querySelector('.back-ingredients-col');
-        while (bScale > 0.68 && (
-          backCols.scrollHeight > backCols.clientHeight + 2 ||
-          backStepsCol.scrollHeight > backStepsCol.clientHeight + 2 ||
-          backIngCol.scrollHeight > backIngCol.clientHeight + 2
-        )) {
-          bScale = +(bScale - 0.04).toFixed(2);
-          backCardEl.style.setProperty('--back-scale', bScale);
-          shrunk = true;
+        // Back auto-fit: scale left Zutaten column and right Zubereitung column independently
+        if (backCardEl.clientWidth > 0 && backCardEl.clientHeight > 0) {
+          const backIngCol = backCardEl.querySelector('.back-ingredients-col');
+          const backIngList = backCardEl.querySelector('.back-ing-list');
+          const backStepsCol = backCardEl.querySelector('.back-steps-col');
+          const stepsList = backCardEl.querySelector('.steps-list');
+          const tipBanner = backCardEl.querySelector('.tip-banner');
+
+          let biScale = 1.0;
+          backCardEl.style.setProperty('--back-ing-scale', biScale);
+          while (biScale > minScale && overflowsBox(backIngCol, backIngList)) {
+            biScale = +(biScale - step).toFixed(2);
+            backCardEl.style.setProperty('--back-ing-scale', biScale);
+            shrunk = true;
+          }
+
+          let bsScale = 1.0;
+          backCardEl.style.setProperty('--back-steps-scale', bsScale);
+          const stepsOverflow = () => {
+            if (!backStepsCol || backStepsCol.clientHeight <= 0) return false;
+            if (overflowsBox(backStepsCol, stepsList)) return true;
+            if (tipBanner && !tipBanner.hidden) {
+              const cRect = backStepsCol.getBoundingClientRect();
+              const tRect = tipBanner.getBoundingClientRect();
+              if (tRect.bottom > cRect.bottom - margin) return true;
+            }
+            return false;
+          };
+          while (bsScale > minScale && stepsOverflow()) {
+            bsScale = +(bsScale - step).toFixed(2);
+            backCardEl.style.setProperty('--back-steps-scale', bsScale);
+            shrunk = true;
+          }
+
+          backCardEl.style.setProperty('--back-scale', Math.min(biScale, bsScale));
         }
 
         if (frontCardEl === $('frontCard')) {
@@ -3732,7 +3806,9 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         const serif = '"Playfair Display", "Iowan Old Style", "Palatino Linotype", Georgia, serif';
         const sans = '"Inter", "Avenir Next", "Segoe UI", system-ui, sans-serif';
         const script = '"Caveat", "Segoe Script", Georgia, cursive';
-        const bScale = parseFloat(getComputedStyle($('backCard')).getPropertyValue('--back-scale')) || 1;
+        const backComputed = getComputedStyle($('backCard'));
+        const bScale = parseFloat(backComputed.getPropertyValue('--back-steps-scale')) || parseFloat(backComputed.getPropertyValue('--back-scale')) || 1;
+        const biScale = parseFloat(backComputed.getPropertyValue('--back-ing-scale')) || bScale;
 
         if (settings.showFrame !== false) {
           const inset = 2.1 * cqi;
@@ -3759,33 +3835,34 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         ctx.textBaseline = 'top';
         ctx.textAlign = 'left';
         ctx.fillStyle = '#231f1a';
-        ctx.font = `600 ${2.85 * cqi * bScale}px ${serif}`;
+        ctx.font = `600 ${2.85 * cqi * biScale}px ${serif}`;
         ctx.fillText('Zutaten', padX, y);
 
-        let ly = y + 4.1 * cqi * bScale;
-        const backIngSize = 1.96 * cqi * bScale;
+        let ly = y + 4.0 * cqi * biScale;
+        const backIngSize = 1.96 * cqi * biScale;
         const backItems = getBackIngredientsList(recipe);
         for (const item of backItems) {
           if (item.divider) {
-            ly += 0.34 * cqi * bScale;
+            ly += 0.34 * cqi * biScale * biScale;
             ctx.fillStyle = '#d6c8b6';
             ctx.fillRect(padX, Math.round(ly), leftW, 2);
-            ly += 0.74 * cqi * bScale;
+            ly += 0.68 * cqi * biScale * biScale;
             continue;
           }
           // Warm taupe dot
           ctx.fillStyle = '#b49b7c';
           ctx.beginPath();
-          ctx.arc(padX + 0.4 * cqi, ly + backIngSize * 0.56, 0.32 * cqi, 0, Math.PI * 2);
+          ctx.arc(padX + 0.35 * cqi * biScale, ly + backIngSize * 0.56, 0.32 * cqi * biScale, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#4c433a';
           ctx.font = `400 ${backIngSize}px ${sans}`;
-          const lines = wrapCanvasLines(ctx, item.name, leftW - 1.6 * cqi);
+          const textOffset = 1.45 * cqi * biScale;
+          const lines = wrapCanvasLines(ctx, item.name, leftW - textOffset);
           lines.forEach((l, li) => {
-            ctx.fillText(l, padX + 1.5 * cqi, ly + li * backIngSize * 1.24);
+            ctx.fillText(l, padX + textOffset, ly + li * backIngSize * 1.2);
           });
-          ly += Math.max(1, lines.length) * backIngSize * 1.24 + 0.74 * cqi * bScale;
+          ly += Math.max(1, lines.length) * backIngSize * 1.2 + 0.68 * cqi * biScale * biScale;
         }
 
         // Right column: Zubereitung
@@ -4031,7 +4108,15 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         clonedFront.removeAttribute('id');
         clonedBack.removeAttribute('id');
         clonedFront.querySelectorAll('.photo-hover-hint').forEach((el) => el.remove());
-        renderCardDataIntoDom(clonedFront, clonedBack, recipe, state.settings);
+
+        // Mount temporarily in an off-screen 120x80mm host so auto-fit measures true print dimensions
+        const host = $('printMeasureHost');
+        host.innerHTML = '';
+        host.append(clonedFront, clonedBack);
+        renderCardDataIntoDom(clonedFront, clonedBack, recipe, state.settings, { forPrint: true });
+        clonedFront.remove();
+        clonedBack.remove();
+
         return { front: clonedFront, back: clonedBack };
       }
 
@@ -4599,6 +4684,16 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         // Release Notes dialog
         const RELEASE_NOTES = [
           {
+            version: 'v1.1.1',
+            kind: 'Patch',
+            title: 'Vollständiger Druck & automatische Anpassung für lange Rezepte',
+            changes: [
+              'Druckkarten werden vor dem Druck jetzt exakt im Format 120 × 80 mm ausgemessen, sodass auch lange Rezepte mit vielen Zutaten (z. B. Lasagne) vollständig und ohne Abschneiden gedruckt werden.',
+              'Auf der Rückseite skalieren «Zutaten» und «Zubereitung» neu unabhängig voneinander, damit lange Zutatenlisten ganz hineinpassen, ohne die Schritte unnötig zu verkleinern.',
+              'Direktes Drucken via Ctrl/Cmd+P befüllt den Druckbereich automatisch mit der aktuellen Karte.'
+            ]
+          },
+          {
             version: 'v1.1.0',
             kind: 'Minor',
             title: 'Release Notes direkt über die Version',
@@ -4701,6 +4796,19 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
         $('btnDownloadBothPng').addEventListener('click', () => downloadPng('both'));
         $('btnDownloadFrontPng').addEventListener('click', () => downloadPng('front'));
         $('btnDownloadBackPng').addEventListener('click', () => downloadPng('back'));
+
+        // Ensure direct browser print (Ctrl/Cmd+P) also renders properly scaled print cards
+        window.addEventListener('beforeprint', () => {
+          const printArea = $('printArea');
+          if (printArea && !printArea.children.length) {
+            const pair = createPrintCardPair(state.recipe);
+            const sheet = document.createElement('div');
+            sheet.className = 'print-sheet-a4-portrait';
+            sheet.appendChild(wrapPrintCell(pair.front, true));
+            sheet.appendChild(wrapPrintCell(pair.back, true));
+            printArea.appendChild(sheet);
+          }
+        });
 
         // Re-check auto-fit on resize
         const ro = new ResizeObserver(() => {
