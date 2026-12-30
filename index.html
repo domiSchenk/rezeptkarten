@@ -137,14 +137,103 @@
     }
 
     .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-family: var(--font-ui);
       font-size: 0.68rem;
       font-weight: 600;
       color: var(--accent-hover);
       background: var(--accent-soft);
       border: 1px solid #e4d5c0;
       border-radius: 999px;
-      padding: 0.08rem 0.45rem;
+      padding: 0.1rem 0.5rem;
       line-height: 1.3;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .version-pill:hover {
+      background: #efe2cf;
+      border-color: var(--accent);
+      color: var(--ink-primary);
+    }
+
+    .version-pill:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .release-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .release-entry {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 0.9rem 1rem;
+    }
+
+    .release-entry.latest {
+      background: #fffdf9;
+      border-color: #dfd0bc;
+    }
+
+    .release-entry-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-block-end: 0.45rem;
+    }
+
+    .release-ver-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.12rem 0.52rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid #e4d5c0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .release-entry.latest .release-ver-tag {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .release-kind-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 0.08rem 0.45rem;
+    }
+
+    .release-entry-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+    }
+
+    .release-changes {
+      margin: 0.25rem 0 0;
+      padding-inline-start: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--ink-secondary);
     }
 
     .brand-sub {
@@ -1595,7 +1684,7 @@
       <div>
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <span class="version-pill" id="appVersion">v1.0.3</span>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes anzeigen" aria-haspopup="dialog">v1.1.0</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -2141,6 +2230,20 @@
     </div>
     <div class="dialog-footer">
       <button type="button" class="btn" data-close-dialog="shareDialog">Schliessen</button>
+    </div>
+  </dialog>
+
+  <!-- ================= RELEASE NOTES DIALOG ================= -->
+  <dialog id="releaseNotesDialog" closedby="any" aria-labelledby="releaseNotesTitle">
+    <div class="dialog-header">
+      <h1 id="releaseNotesTitle">Release Notes</h1>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-dialog="releaseNotesDialog" aria-label="Dialog schliessen">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="release-list" id="releaseNotesList"></div>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-primary" data-close-dialog="releaseNotesDialog" autofocus>Schliessen</button>
     </div>
   </dialog>
 
@@ -4492,6 +4595,103 @@ ${appUrl}?title=<REZEPTNAME>&servings=<Z.B. für 4 Personen>&ingredients=<MENGE|
             });
           } catch (_) {}
         });
+
+        // Release Notes dialog
+        const RELEASE_NOTES = [
+          {
+            version: 'v1.1.0',
+            kind: 'Minor',
+            title: 'Release Notes direkt über die Version',
+            changes: [
+              'Klick auf die Versions-Anzeige im Header öffnet jetzt das Release-Notes-Fenster mit allen Änderungen pro Version.',
+              'Versionsnummer wird automatisch aus den Release Notes synchronisiert.'
+            ]
+          },
+          {
+            version: 'v1.0.3',
+            kind: 'Patch',
+            title: 'Einheitliche Linien & zentrierte Schritt-Zahlen',
+            changes: [
+              'Alle Zutaten- und Schritt-Trennlinien auf Vorder- und Rückseite (inkl. 300-DPI-PNG-Export) werden jetzt exakt gleich dick dargestellt.',
+              'Die runden Schritt-Nummern (1, 2, 3, …) sind nun auch beim Editieren auf der rechten Seite mittig zentriert.'
+            ]
+          },
+          {
+            version: 'v1.0.2',
+            kind: 'Patch',
+            title: 'Hochauflösende Fotos von Migusto',
+            changes: [
+              'Das Bookmarklet lädt auf Migusto neu das scharfe 4:3-Hauptbild (1920w) statt des 300-px-Vorschaubilds.',
+              'Ältere Migusto-Links und eingefügte Bild-URLs mit kleiner Auflösung werden in der App automatisch hochskaliert.'
+            ]
+          },
+          {
+            version: 'v1.0.1',
+            kind: 'Patch',
+            title: 'Portionen-Skalierung für Betty Bossi & Migusto',
+            changes: [
+              'Das Bookmarklet erkennt geänderte Personen-/Portionenzahlen auf Betty Bossi und Migusto zuverlässig und rechnet alle Zutatenmengen um.',
+              'Erweiterte Mengenerkennung für Schweizer Einheiten (z. B. Zweiglein, Bund, Dose, Becher).'
+            ]
+          },
+          {
+            version: 'v1.0.0',
+            kind: 'Release',
+            title: 'Erster vollständiger Release (12 × 8 cm Querformat)',
+            changes: [
+              'Einheitliche 12 × 8 cm Rezeptkarten im Querformat mit weissem Druckhintergrund, Vorderseite (Foto & Zutaten) und Rückseite (Zutaten ohne Menge, Schritte, Tipp-Banner).',
+              'Header mit «+ Neues Rezept», Versionsanzeige, «Teilen»-Dialog (Direkt-Link) und Foto-Übernahme von anderen Rezepten.',
+              'Foto direkt per Ziehen verschieben & per Mausrad zoomen, Markdown-Export/-Import für GitHub-Repo-Rezepte (recipes/*.md) sowie Duplex-Druck mit Rezeptauswahl.'
+            ]
+          }
+        ];
+
+        function renderReleaseNotes() {
+          const list = $('releaseNotesList');
+          if (!list) return;
+          list.innerHTML = '';
+          RELEASE_NOTES.forEach((rel, idx) => {
+            const card = document.createElement('section');
+            card.className = 'release-entry' + (idx === 0 ? ' latest' : '');
+
+            const head = document.createElement('div');
+            head.className = 'release-entry-head';
+
+            const verTag = document.createElement('span');
+            verTag.className = 'release-ver-tag';
+            verTag.textContent = rel.version;
+
+            const kindTag = document.createElement('span');
+            kindTag.className = 'release-kind-tag';
+            kindTag.textContent = rel.kind;
+
+            const title = document.createElement('span');
+            title.className = 'release-entry-title';
+            title.textContent = rel.title;
+
+            head.append(verTag, kindTag, title);
+
+            const ul = document.createElement('ul');
+            ul.className = 'release-changes';
+            rel.changes.forEach((txt) => {
+              const li = document.createElement('li');
+              li.textContent = txt;
+              ul.appendChild(li);
+            });
+
+            card.append(head, ul);
+            list.appendChild(card);
+          });
+        }
+
+        const versionBtn = $('appVersion');
+        if (versionBtn && RELEASE_NOTES.length) {
+          versionBtn.textContent = RELEASE_NOTES[0].version;
+          versionBtn.addEventListener('click', () => {
+            renderReleaseNotes();
+            $('releaseNotesDialog').showModal();
+          });
+        }
 
         // Export dialog (Markdown + 300 DPI PNG)
         $('btnOpenExport').addEventListener('click', () => $('exportDialog').showModal());
