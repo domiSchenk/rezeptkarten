@@ -27,8 +27,7 @@ import {
   renderRepoRecipes, renderCollection, updateCollectionCountBadge, saveCurrentToCollection,
   wireServingsControls, wirePhotoInteractions
 } from './editor.js';
-import { initCookMode } from './cook-mode.js';
-import { initShoppingList, addRecipeToShoppingList } from './shopping-list.js';
+import { initShoppingList } from './shopping-list.js';
 
 function initDialogFallbacks() {
   if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -104,7 +103,6 @@ function wireEvents() {
   wirePhotoInteractions();
   initBeforePrintFallback();
   initShoppingList();
-  initCookMode({ onAddToShopping: addRecipeToShoppingList });
 
   $('inputCollectionSearch')?.addEventListener('input', () => {
     renderRepoRecipes();

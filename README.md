@@ -13,8 +13,7 @@ Live-App: **https://domischenk.github.io/rezeptkarten/**
 - **Druck & Export:**
   - **300 DPI PNG** (`1417 × 945 px`) für Vorder- & Rückseite
   - **Drucken / PDF:** Einzelkarte 12 × 8 cm (2 Seiten), A4 Hochformat (Vorder- & Rückseite auf 1 Blatt), **A4 Hochformat 1×3 Duplexdruck (3 wählbare Rezepte)**, **A4 Querformat 2×2 Duplexdruck (4 wählbare Rezepte)** sowie ein **toner-/tintensparender 4-Karten-Duplex-Testdruck (nur Umrisse mit Zahlen 1–4)** mit Live-Reihenfolge-Vorschau und Schnittmarken.
-- **Interaktiver Kochmodus:** Ablenkungsfreie Küchenansicht mit **Screen Wake Lock** (Display bleibt wach), Live-Portionenrechner, abhakbaren Zutaten, Schritt-für-Schritt-Fokus und **automatisch erkannten 1-Klick-Küchentimern** aus den Zubereitungsschritten (inkl. Signalton).
-- **Smarte Multi-Rezept-Einkaufsliste:** Mehrere Rezepte mit eigener Portionszahl kombinieren – gleiche Zutaten & Schweizer Einheiten (`g`/`kg`, `ml`/`dl`/`l`, `EL`/`TL`, Stück) werden automatisch zusammengerechnet, nach Supermarkt-Abteilungen sortiert, lokal gespeichert und per 1-Klick kopiert oder geteilt.
+- **Multi-Rezept-Einkaufsliste:** Beliebige Rezepte direkt auswählen – alle Zutaten werden automatisch **einmalig (unique) und ohne Mengenangaben** aufgelistet, nach Supermarkt-Abteilungen gruppiert, lokal gespeichert und per 1-Klick kopiert oder geteilt.
 - **Import ganz ohne Server:**
   1. **AI-Prompt & Query-Link** (für ChatGPT / Antigravity)
   2. **1-Klick Browser-Bookmarklet** (liest `schema.org/Recipe` direkt auf Fooby, Swissmilk, Betty Bossi, Migusto, Chefkoch usw. – **inkl. automatischer Erkennung & Umrechnung geänderter Portionen!**)

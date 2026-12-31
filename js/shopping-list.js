@@ -1,13 +1,5 @@
-// ================= SMART MULTI-RECIPE SHOPPING LIST (MERGING & SWISS AISLE CATEGORIES) =================
+// ================= MULTI-RECIPE SHOPPING LIST (UNIQUE INGREDIENTS WITHOUT AMOUNTS) =================
 import { $, state, clone, showToast, copyText } from './state.js';
-import {
-  parseCountNumber,
-  formatCountNumber,
-  parseServingsString,
-  formatServingsString,
-  scaleAmountText,
-  formatScaledNumeric
-} from './scaler.js';
 
 export const SHOPPING_STORAGE_KEY = 'rezeptkarten_shopping_v1';
 
@@ -51,7 +43,6 @@ const CATEGORY_PATTERNS = [
 export function categorizeIngredient(name) {
   const s = String(name || '').trim();
   if (!s) return 'other';
-  // Check pantry liquids/sauces/preserves first so e.g. "Gemüsebouillon", "Apfelmus", "Tomatenpüree", "Kokosmilch", "Olivenöl" land in Pantry
   if (/(bouillon|\böl\b|olivenöl|rapsöl|sonnenblumenöl|sesamöl|essig|apfelmus|tomatenpüree|tomatenmark|passata|pelati|kokosmilch|pesto|senf|sojasauce|sojasosse)/i.test(s)) {
     return 'pantry';
   }
@@ -76,8 +67,7 @@ const NAME_SINGULAR_MAP = [
   [/\bchampignons\b/g, 'champignon'],
   [/\bbohnen\b/g, 'bohne'],
   [/\berbsen\b/g, 'erbse'],
-  [/\bscheiben\b/g, 'scheibe'],
-  [/\bbrötchen\b/g, 'brötchen']
+  [/\bscheiben\b/g, 'scheibe']
 ];
 
 export function normalizeIngredientKey(name) {
@@ -93,155 +83,21 @@ export function normalizeIngredientKey(name) {
   return s || String(name || '').toLowerCase().trim();
 }
 
-const UNIT_SPECS = [
-  // Mass (base: g)
-  { re: /^mg\.?$/i, group: 'mass', factor: 0.001, label: 'mg' },
-  { re: /^g\.?$|^gramm$/i, group: 'mass', factor: 1, label: 'g' },
-  { re: /^kg\.?$|^kilogramm$/i, group: 'mass', factor: 1000, label: 'kg' },
-  // Volume (base: ml)
-  { re: /^ml\.?$/i, group: 'volume', factor: 1, label: 'ml' },
-  { re: /^cl\.?$/i, group: 'volume', factor: 10, label: 'cl' },
-  { re: /^dl\.?$/i, group: 'volume', factor: 100, label: 'dl' },
-  { re: /^l\.?$|^liter$/i, group: 'volume', factor: 1000, label: 'l' },
-  // Spoons
-  { re: /^el\.?$|^esslöffel$/i, group: 'el', factor: 1, label: 'EL' },
-  { re: /^tl\.?$|^teelöffel$/i, group: 'tl', factor: 1, label: 'TL' },
-  // Piece / container units
-  { re: /^stk\.?$|^stück(?:e)?$/i, group: 'stk', factor: 1, sg: 'Stück', pl: 'Stück' },
-  { re: /^bund$|^bünde$/i, group: 'bund', factor: 1, sg: 'Bund', pl: 'Bund' },
-  { re: /^dose(?:n)?$/i, group: 'dose', factor: 1, sg: 'Dose', pl: 'Dosen' },
-  { re: /^becher$/i, group: 'becher', factor: 1, sg: 'Becher', pl: 'Becher' },
-  { re: /^zehe(?:n)?$/i, group: 'zehe', factor: 1, sg: 'Zehe', pl: 'Zehen' },
-  { re: /^prise(?:n)?$/i, group: 'prise', factor: 1, sg: 'Prise', pl: 'Prisen' },
-  { re: /^päckli$|^päckchen$|^pck\.?$|^packung(?:en)?$/i, group: 'pack', factor: 1, sg: 'Päckli', pl: 'Päckli' },
-  { re: /^scheibe(?:n)?$/i, group: 'scheibe', factor: 1, sg: 'Scheibe', pl: 'Scheiben' },
-  { re: /^zweig(?:lein|li|e)?$/i, group: 'zweig', factor: 1, sg: 'Zweig', pl: 'Zweige' },
-  { re: /^glas$|^gläser$/i, group: 'glas', factor: 1, sg: 'Glas', pl: 'Gläser' },
-  { re: /^flasche(?:n)?$/i, group: 'flasche', factor: 1, sg: 'Flasche', pl: 'Flaschen' },
-  { re: /^rolle(?:n)?$/i, group: 'rolle', factor: 1, sg: 'Rolle', pl: 'Rollen' },
-  { re: /^kugel(?:n)?$/i, group: 'kugel', factor: 1, sg: 'Kugel', pl: 'Kugeln' },
-  { re: /^handvoll$/i, group: 'handvoll', factor: 1, sg: 'Handvoll', pl: 'Handvoll' }
-];
-
-export function parseAmountParts(amountRaw) {
-  const raw = String(amountRaw || '').trim();
-  if (!raw) return { kind: 'empty', raw: '' };
-
-  const m = raw.match(
-    /^(?:(?:ca\.?|gut|knapp)\s+)?(\d+(?:[.,]\d+)?(?:\s*[½¼¾⅓⅔])?|\d+\s*\/\s*\d+|[½¼¾⅓⅔])(?:\s*[-–]\s*(\d+(?:[.,]\d+)?(?:\s*[½¼¾⅓⅔])?|\d+\s*\/\s*\d+|[½¼¾⅓⅔]))?(?:\s+(.+)|([a-zA-ZäöüÄÖÜ.]+))?$/i
-  );
-  if (!m) {
-    return { kind: 'text', text: raw };
-  }
-
-  const v1 = parseCountNumber(m[1]);
-  if (v1 == null) return { kind: 'text', text: raw };
-  const v2 = m[2] ? parseCountNumber(m[2]) : null;
-  const unitStr = String(m[3] || m[4] || '').trim();
-
-  if (!unitStr) {
-    return { kind: 'num', group: 'count', val: v1, valMax: v2, unitRaw: '', preferDl: false };
-  }
-
-  for (const spec of UNIT_SPECS) {
-    if (spec.re.test(unitStr)) {
-      return {
-        kind: 'num',
-        group: spec.group,
-        val: v1 * spec.factor,
-        valMax: v2 != null ? v2 * spec.factor : null,
-        unitRaw: spec.label || spec.sg,
-        spec,
-        preferDl: /^dl\.?$/i.test(unitStr)
-      };
-    }
-  }
-
-  return {
-    kind: 'num',
-    group: 'custom:' + unitStr.toLowerCase(),
-    val: v1,
-    valMax: v2,
-    unitRaw: unitStr,
-    preferDl: false
-  };
-}
-
-function formatAggregatedBucket(bucket) {
-  const fmtVal = (v, unitHint) => formatScaledNumeric(v, unitHint);
-
-  if (bucket.group === 'mass') {
-    const useKg = bucket.val >= 1000;
-    const div = useKg ? 1000 : 1;
-    const u = useKg ? 'kg' : 'g';
-    const v1 = fmtVal(bucket.val / div, u);
-    if (bucket.valMax != null) {
-      return `${v1}–${fmtVal(bucket.valMax / div, u)} ${u}`;
-    }
-    return `${v1} ${u}`;
-  }
-
-  if (bucket.group === 'volume') {
-    if (bucket.val >= 1000) {
-      const v1 = fmtVal(bucket.val / 1000, 'l');
-      if (bucket.valMax != null) return `${v1}–${fmtVal(bucket.valMax / 1000, 'l')} l`;
-      return `${v1} l`;
-    }
-    const dlVal = bucket.val / 100;
-    const cleanDl = Math.abs(dlVal * 4 - Math.round(dlVal * 4)) < 0.04;
-    if (bucket.val >= 100 && (bucket.preferDl || cleanDl)) {
-      const v1 = fmtVal(dlVal, 'dl');
-      if (bucket.valMax != null) return `${v1}–${fmtVal(bucket.valMax / 100, 'dl')} dl`;
-      return `${v1} dl`;
-    }
-    const v1 = fmtVal(bucket.val, 'ml');
-    if (bucket.valMax != null) return `${v1}–${fmtVal(bucket.valMax, 'ml')} ml`;
-    return `${v1} ml`;
-  }
-
-  if (bucket.group === 'count') {
-    const v1 = fmtVal(bucket.val, '');
-    if (bucket.valMax != null) return `${v1}–${fmtVal(bucket.valMax, '')}`;
-    return v1;
-  }
-
-  if (bucket.group === 'el' || bucket.group === 'tl') {
-    const u = bucket.group === 'el' ? 'EL' : 'TL';
-    const v1 = fmtVal(bucket.val, u);
-    if (bucket.valMax != null) return `${v1}–${fmtVal(bucket.valMax, u)} ${u}`;
-    return `${v1} ${u}`;
-  }
-
-  const refVal = bucket.valMax != null ? bucket.valMax : bucket.val;
-  const unitLabel = bucket.spec
-    ? (refVal <= 1 ? (bucket.spec.sg || bucket.spec.label) : (bucket.spec.pl || bucket.spec.label))
-    : bucket.unitRaw;
-  const v1 = fmtVal(bucket.val, unitLabel);
-  if (bucket.valMax != null) return `${v1}–${fmtVal(bucket.valMax, unitLabel)} ${unitLabel}`.trim();
-  return `${v1} ${unitLabel}`.trim();
-}
-
 /**
- * Pure aggregator: merges scaled ingredients across selected shopping recipes into
- * de-duplicated, unit-normalized, categorized items.
+ * Collects all unique ingredient names (without any quantities) across the selected recipes.
  */
-export function aggregateShoppingItems(selectedRecipes) {
+export function aggregateUniqueIngredients(selectedRecipes) {
   const byKey = new Map();
 
   for (const entry of selectedRecipes || []) {
-    const recipe = entry.recipeSnapshot;
+    const recipe = entry.recipeSnapshot || entry;
     if (!recipe || !Array.isArray(recipe.ingredients)) continue;
-    const base = entry.baseCount;
-    const target = entry.targetCount;
-    const factor = (base && target && base > 0) ? (target / base) : 1;
     const recipeTitle = recipe.title || entry.title || 'Rezept';
 
     for (const ing of recipe.ingredients) {
       if (!ing || ing.divider) continue;
       const name = String(ing.name || '').trim();
       if (!name) continue;
-      const scaledAmt = scaleAmountText(ing.amount || '', factor);
-      const parsed = parseAmountParts(scaledAmt);
       const normKey = normalizeIngredientKey(name);
 
       if (!byKey.has(normKey)) {
@@ -249,64 +105,26 @@ export function aggregateShoppingItems(selectedRecipes) {
           key: 'ing:' + normKey,
           name,
           category: categorizeIngredient(name),
-          buckets: new Map(),
-          textAmounts: new Set(),
-          sources: new Set()
+          sources: new Set([recipeTitle])
         });
-      }
-
-      const item = byKey.get(normKey);
-      // Prefer slightly richer/plural name if the new one is longer (without parenthetical spam)
-      if (name.length > item.name.length && !name.includes('(')) {
-        item.name = name;
-      }
-      item.sources.add(recipeTitle);
-
-      if (parsed.kind === 'num') {
-        const bKey = parsed.group;
-        if (!item.buckets.has(bKey)) {
-          item.buckets.set(bKey, {
-            group: parsed.group,
-            val: parsed.val,
-            valMax: parsed.valMax,
-            unitRaw: parsed.unitRaw,
-            spec: parsed.spec,
-            preferDl: parsed.preferDl
-          });
-        } else {
-          const b = item.buckets.get(bKey);
-          const prevMax = b.valMax != null ? b.valMax : b.val;
-          b.val += parsed.val;
-          if (parsed.valMax != null || b.valMax != null) {
-            b.valMax = prevMax + (parsed.valMax != null ? parsed.valMax : parsed.val);
-          }
-          b.preferDl = b.preferDl || parsed.preferDl;
+      } else {
+        const item = byKey.get(normKey);
+        if (name.length > item.name.length && !name.includes('(')) {
+          item.name = name;
         }
-      } else if (parsed.kind === 'text' && parsed.text) {
-        item.textAmounts.add(parsed.text);
+        item.sources.add(recipeTitle);
       }
     }
   }
 
-  const results = [];
-  for (const item of byKey.values()) {
-    const parts = [];
-    for (const bucket of item.buckets.values()) {
-      parts.push(formatAggregatedBucket(bucket));
-    }
-    for (const txt of item.textAmounts.values()) {
-      parts.push(txt);
-    }
-    results.push({
+  return [...byKey.values()]
+    .map((item) => ({
       key: item.key,
       name: item.name,
-      amount: parts.join(' + '),
       category: item.category,
       sources: [...item.sources]
-    });
-  }
-
-  return results;
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'de-CH', { sensitivity: 'base' }));
 }
 
 // ================= SHOPPING LIST STATE & PERSISTENCE =================
@@ -347,8 +165,94 @@ function saveShoppingStorage() {
   }
 }
 
+function recipeFingerprint(recipe) {
+  const title = String(recipe?.title || '').trim().toLowerCase();
+  const ings = (recipe?.ingredients || [])
+    .filter((i) => i && !i.divider && (i.name || '').trim())
+    .map((i) => normalizeIngredientKey(i.name))
+    .join('|');
+  return `${title}::${ings}`;
+}
+
+function getSelectableRecipes() {
+  const list = [];
+  const byId = new Map();
+  const byFingerprint = new Map();
+
+  const register = (recipe, sourceTag) => {
+    if (!recipe) return;
+    const id = recipe.id || ('r-' + (recipe.title || 'rezept'));
+    if (byId.has(id)) return;
+    const fp = recipeFingerprint(recipe);
+    if (byFingerprint.has(fp) && !isRecipeSelected(id)) return;
+    const entry = {
+      id,
+      title: recipe.title || 'Ohne Titel',
+      image: recipe.image || '',
+      sourceTag,
+      recipe
+    };
+    byId.set(id, entry);
+    byFingerprint.set(fp, entry);
+    list.push(entry);
+  };
+
+  state.repoRecipes.forEach((r) => register(r, 'Repo'));
+  if (state.recipe) register(state.recipe, 'Aktuell');
+  state.collection.forEach((r) => register(r, 'Lokal'));
+
+  // Keep any previously selected recipe snapshots that are no longer in current/repo/local
+  shoppingState.recipes.forEach((saved) => {
+    if (!byId.has(saved.id) && saved.recipeSnapshot) {
+      register(saved.recipeSnapshot, 'Ausgewählt');
+    }
+  });
+
+  return list;
+}
+
+function isRecipeSelected(id) {
+  return shoppingState.recipes.some((r) => r.id === id);
+}
+
+function toggleRecipeSelection(recipe, forceSelected = null) {
+  if (!recipe) return;
+  const id = recipe.id || ('r-' + (recipe.title || Date.now()));
+  const idx = shoppingState.recipes.findIndex((r) => r.id === id);
+  const shouldSelect = forceSelected !== null ? forceSelected : idx < 0;
+
+  if (shouldSelect) {
+    const entry = {
+      id,
+      title: recipe.title || 'Ohne Titel',
+      recipeSnapshot: clone(recipe)
+    };
+    if (idx >= 0) shoppingState.recipes[idx] = entry;
+    else shoppingState.recipes.push(entry);
+  } else if (idx >= 0) {
+    shoppingState.recipes.splice(idx, 1);
+  }
+
+  saveShoppingStorage();
+  updateShoppingBadge();
+  if ($('shoppingDialog')?.open) {
+    renderShoppingDialog();
+  }
+}
+
 function getAllDisplayItems() {
-  const merged = aggregateShoppingItems(shoppingState.recipes).map((it) => ({
+  // Refresh snapshots from live recipes when available so edits stay current
+  const liveById = new Map();
+  if (state.recipe?.id) liveById.set(state.recipe.id, state.recipe);
+  state.repoRecipes.forEach((r) => { if (r.id) liveById.set(r.id, r); });
+  state.collection.forEach((r) => { if (r.id) liveById.set(r.id, r); });
+
+  const activeEntries = shoppingState.recipes.map((entry) => ({
+    ...entry,
+    recipeSnapshot: liveById.get(entry.id) || entry.recipeSnapshot
+  }));
+
+  const merged = aggregateUniqueIngredients(activeEntries).map((it) => ({
     ...it,
     isCustom: false,
     checked: shoppingState.checkedKeys.has(it.key)
@@ -358,7 +262,6 @@ function getAllDisplayItems() {
     key: 'custom:' + c.id,
     id: c.id,
     name: c.text,
-    amount: '',
     category: c.category || categorizeIngredient(c.text),
     sources: ['Eigener Eintrag'],
     isCustom: true,
@@ -377,94 +280,16 @@ export function updateShoppingBadge() {
   badge.hidden = remaining === 0;
 }
 
-export function addRecipeToShoppingList(recipe, overrideCount = null) {
+export function addRecipeToShoppingList(recipe) {
   if (!recipe) return;
   const id = recipe.id || ('r-' + Date.now());
-  const parsed = parseServingsString(recipe.servings || '');
-  const baseCount = parsed.count;
-  const targetCount = overrideCount != null ? overrideCount : baseCount;
-
-  const existing = shoppingState.recipes.find((r) => r.id === id);
-  if (existing) {
-    existing.recipeSnapshot = clone(recipe);
-    existing.title = recipe.title || 'Rezept';
-    existing.baseCount = baseCount;
-    existing.unit = parsed.unit || '';
-    existing.prefix = parsed.prefix || '';
-    if (overrideCount != null) {
-      existing.targetCount = overrideCount;
-    } else if (existing.targetCount != null && baseCount != null) {
-      existing.targetCount = Math.min(99, existing.targetCount + baseCount);
-    }
-    showToast(`«${existing.title}» in Einkaufsliste aktualisiert`);
-  } else {
-    shoppingState.recipes.push({
-      id,
-      title: recipe.title || 'Rezept',
-      baseCount,
-      targetCount,
-      unit: parsed.unit || '',
-      prefix: parsed.prefix || '',
-      recipeSnapshot: clone(recipe)
-    });
-    showToast(`«${recipe.title || 'Rezept'}» zur Einkaufsliste hinzugefügt`);
-  }
-
-  saveShoppingStorage();
-  updateShoppingBadge();
-  if ($('shoppingDialog')?.open) {
-    renderShoppingDialog();
-  }
-}
-
-function getAvailableRecipeSources() {
-  const options = [];
-  const seen = new Set();
-
-  if (state.recipe) {
-    const id = state.recipe.id || 'current';
-    seen.add(id);
-    options.push({
-      key: 'current',
-      label: `Aktuell: ${state.recipe.title || 'Ohne Titel'}`,
-      recipe: state.recipe
-    });
-  }
-  state.repoRecipes.forEach((r, idx) => {
-    if (seen.has(r.id)) return;
-    seen.add(r.id);
-    options.push({
-      key: `repo:${idx}`,
-      label: `[Repo] ${r.title || 'Ohne Titel'}`,
-      recipe: r
-    });
-  });
-  state.collection.forEach((r, idx) => {
-    if (seen.has(r.id)) return;
-    seen.add(r.id);
-    options.push({
-      key: `local:${idx}`,
-      label: `[Lokal] ${r.title || 'Ohne Titel'}`,
-      recipe: r
-    });
-  });
-  return options;
-}
-
-function stepShoppingRecipe(entry, dir) {
-  if (entry.targetCount == null) return;
-  const cur = entry.targetCount;
-  let next;
-  if (dir > 0) {
-    next = cur < 1 ? 1 : (Number.isInteger(cur) ? cur + 1 : Math.ceil(cur));
-  } else {
-    if (cur <= 0.5) next = 0.5;
-    else if (cur <= 1) next = 0.5;
-    else next = Number.isInteger(cur) ? cur - 1 : Math.floor(cur);
-  }
-  entry.targetCount = Math.min(99, Math.max(0.5, next));
-  saveShoppingStorage();
-  renderShoppingDialog();
+  const already = isRecipeSelected(id);
+  toggleRecipeSelection(recipe, true);
+  showToast(
+    already
+      ? `«${recipe.title || 'Rezept'}» ist bereits auf der Einkaufsliste`
+      : `«${recipe.title || 'Rezept'}» zur Einkaufsliste hinzugefügt`
+  );
 }
 
 export function formatShoppingListAsText() {
@@ -473,11 +298,7 @@ export function formatShoppingListAsText() {
 
   const lines = ['Einkaufsliste'];
   if (shoppingState.recipes.length) {
-    const recNames = shoppingState.recipes.map((r) => {
-      const serv = r.targetCount != null ? formatServingsString(r.targetCount, r.unit, r.prefix) : '';
-      return serv ? `${r.title} (${serv})` : r.title;
-    });
-    lines.push(`Rezepte: ${recNames.join(', ')}`);
+    lines.push(`Rezepte: ${shoppingState.recipes.map((r) => r.title).join(', ')}`);
   }
   lines.push('');
 
@@ -488,15 +309,14 @@ export function formatShoppingListAsText() {
       lines.push(`${cat.label}:`);
       for (const it of catItems) {
         const mark = it.checked ? '☑' : '☐';
-        const line = it.amount ? `${mark} ${it.amount} ${it.name}` : `${mark} ${it.name}`;
-        lines.push(line);
+        lines.push(`${mark} ${it.name}`);
       }
       lines.push('');
     }
   } else {
     for (const it of items) {
       const mark = it.checked ? '☑' : '☐';
-      lines.push(it.amount ? `${mark} ${it.amount} ${it.name}` : `${mark} ${it.name}`);
+      lines.push(`${mark} ${it.name}`);
     }
   }
 
@@ -504,89 +324,52 @@ export function formatShoppingListAsText() {
 }
 
 export function renderShoppingDialog() {
-  // Populate recipe selector
-  const sel = $('selectShoppingAddRecipe');
-  const sources = getAvailableRecipeSources();
-  if (sel) {
-    const prev = sel.value;
-    sel.innerHTML = '';
-    sources.forEach((opt) => {
-      const el = document.createElement('option');
-      el.value = opt.key;
-      el.textContent = opt.label;
-      sel.appendChild(el);
-    });
-    if (sources.some((s) => s.key === prev)) sel.value = prev;
+  const selectable = getSelectableRecipes();
+  const selectedCount = selectable.filter((s) => isRecipeSelected(s.id)).length;
+
+  const pickerCountEl = $('shoppingRecipePickCount');
+  if (pickerCountEl) {
+    pickerCountEl.textContent = `${selectedCount} von ${selectable.length} ausgewählt`;
   }
 
-  // Render selected recipes strip
-  const recList = $('shoppingRecipeChips');
-  if (recList) {
-    recList.innerHTML = '';
-    if (!shoppingState.recipes.length) {
-      recList.innerHTML = '<div class="hint">Noch keine Rezepte auf der Einkaufsliste. Wähle oben ein Rezept aus oder füge eigene Einträge hinzu.</div>';
+  const btnAll = $('btnShoppingSelectAll');
+  const btnNone = $('btnShoppingSelectNone');
+  if (btnAll) btnAll.disabled = selectable.length === 0 || selectedCount === selectable.length;
+  if (btnNone) btnNone.disabled = selectedCount === 0;
+
+  // Render selectable recipe checklist
+  const pickerGrid = $('shoppingRecipePicker');
+  if (pickerGrid) {
+    pickerGrid.innerHTML = '';
+    if (!selectable.length) {
+      pickerGrid.innerHTML = '<div class="hint">Keine Rezepte vorhanden.</div>';
     } else {
-      shoppingState.recipes.forEach((entry) => {
-        const chip = document.createElement('div');
-        chip.className = 'shopping-recipe-card';
+      selectable.forEach((entry) => {
+        const checked = isRecipeSelected(entry.id);
+        const label = document.createElement('label');
+        label.className = 'shopping-recipe-pick' + (checked ? ' is-selected' : '');
 
-        const titleWrap = document.createElement('div');
-        titleWrap.className = 'shopping-recipe-title-wrap';
-        const titleEl = document.createElement('div');
-        titleEl.className = 'shopping-recipe-title';
-        titleEl.textContent = entry.title;
-        const servEl = document.createElement('div');
-        servEl.className = 'shopping-recipe-serv';
-        servEl.textContent = entry.targetCount != null
-          ? formatServingsString(entry.targetCount, entry.unit, entry.prefix)
-          : (entry.recipeSnapshot?.servings || 'Originalmenge');
-        titleWrap.append(titleEl, servEl);
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = 'shopping-checkbox';
+        cb.checked = checked;
+        cb.addEventListener('change', () => toggleRecipeSelection(entry.recipe, cb.checked));
 
-        const controls = document.createElement('div');
-        controls.className = 'shopping-recipe-controls';
+        const info = document.createElement('span');
+        info.className = 'shopping-recipe-pick-info';
 
-        if (entry.targetCount != null) {
-          const stepper = document.createElement('div');
-          stepper.className = 'mini-stepper';
+        const titleRow = document.createElement('span');
+        titleRow.className = 'shopping-recipe-pick-title';
+        titleRow.textContent = entry.title;
 
-          const btnMinus = document.createElement('button');
-          btnMinus.type = 'button';
-          btnMinus.className = 'mini-step-btn';
-          btnMinus.textContent = '−';
-          btnMinus.setAttribute('aria-label', `${entry.title}: Anzahl verringern`);
-          btnMinus.addEventListener('click', () => stepShoppingRecipe(entry, -1));
+        const ingCount = (entry.recipe.ingredients || []).filter((i) => i && !i.divider && (i.name || '').trim()).length;
+        const metaRow = document.createElement('span');
+        metaRow.className = 'shopping-recipe-pick-meta';
+        metaRow.textContent = `${entry.sourceTag} · ${ingCount} Zutaten`;
 
-          const val = document.createElement('span');
-          val.className = 'mini-step-val';
-          val.textContent = formatCountNumber(entry.targetCount);
-
-          const btnPlus = document.createElement('button');
-          btnPlus.type = 'button';
-          btnPlus.className = 'mini-step-btn';
-          btnPlus.textContent = '+';
-          btnPlus.setAttribute('aria-label', `${entry.title}: Anzahl erhöhen`);
-          btnPlus.addEventListener('click', () => stepShoppingRecipe(entry, +1));
-
-          stepper.append(btnMinus, val, btnPlus);
-          controls.appendChild(stepper);
-        }
-
-        const btnRem = document.createElement('button');
-        btnRem.type = 'button';
-        btnRem.className = 'btn btn-ghost btn-icon';
-        btnRem.textContent = '×';
-        btnRem.title = 'Rezept entfernen';
-        btnRem.setAttribute('aria-label', `${entry.title} von Einkaufsliste entfernen`);
-        btnRem.addEventListener('click', () => {
-          shoppingState.recipes = shoppingState.recipes.filter((r) => r.id !== entry.id);
-          saveShoppingStorage();
-          updateShoppingBadge();
-          renderShoppingDialog();
-        });
-
-        controls.appendChild(btnRem);
-        chip.append(titleWrap, controls);
-        recList.appendChild(chip);
+        info.append(titleRow, metaRow);
+        label.append(cb, info);
+        pickerGrid.appendChild(label);
       });
     }
   }
@@ -597,7 +380,7 @@ export function renderShoppingDialog() {
   const chkHide = $('chkShoppingHideChecked');
   if (chkHide) chkHide.checked = shoppingState.hideChecked;
 
-  // Render checklist
+  // Render unique ingredient checklist (without amounts!)
   const allItems = getAllDisplayItems();
   const checkedCount = allItems.filter((i) => i.checked).length;
   const visibleItems = shoppingState.hideChecked ? allItems.filter((i) => !i.checked) : allItems;
@@ -605,9 +388,9 @@ export function renderShoppingDialog() {
   const summaryEl = $('shoppingSummary');
   if (summaryEl) {
     if (!allItems.length) {
-      summaryEl.textContent = 'Liste ist leer';
+      summaryEl.textContent = 'Noch keine Zutaten ausgewählt';
     } else {
-      summaryEl.textContent = `${checkedCount} von ${allItems.length} erledigt`;
+      summaryEl.textContent = `${allItems.length} einzigartige Zutaten · ${checkedCount} erledigt`;
     }
   }
 
@@ -632,7 +415,7 @@ export function renderShoppingDialog() {
 
     const cb = document.createElement('input');
     cb.type = 'checkbox';
-    cb.className = 'cook-checkbox';
+    cb.className = 'shopping-checkbox';
     cb.checked = item.checked;
     cb.addEventListener('change', () => {
       if (item.isCustom) {
@@ -650,19 +433,10 @@ export function renderShoppingDialog() {
     const content = document.createElement('span');
     content.className = 'shopping-item-text';
 
-    const mainLine = document.createElement('span');
-    mainLine.className = 'shopping-item-main';
-    if (item.amount) {
-      const amtEl = document.createElement('strong');
-      amtEl.className = 'shopping-item-amount';
-      amtEl.textContent = item.amount;
-      mainLine.appendChild(amtEl);
-    }
     const nameEl = document.createElement('span');
     nameEl.className = 'shopping-item-name';
     nameEl.textContent = item.name;
-    mainLine.appendChild(nameEl);
-    content.appendChild(mainLine);
+    content.appendChild(nameEl);
 
     if (showSourceTags && !item.isCustom && item.sources.length) {
       const srcEl = document.createElement('span');
@@ -693,7 +467,7 @@ export function renderShoppingDialog() {
   };
 
   if (!allItems.length) {
-    container.innerHTML = '<div class="shopping-empty-state">Füge oben dein aktuelles Rezept (oder mehrere Rezepte) hinzu – gleiche Zutaten werden automatisch zusammengerechnet und nach Supermarkt-Abteilungen sortiert.</div>';
+    container.innerHTML = '<div class="shopping-empty-state">Wähle oben ein oder mehrere Rezepte aus – alle Zutaten werden automatisch einmalig (ohne Mengenangaben) aufgelistet.</div>';
   } else if (!visibleItems.length) {
     container.innerHTML = '<div class="shopping-empty-state">Alles eingekauft! Alle Einträge sind abgehakt.</div>';
   } else if (shoppingState.groupByCategory) {
@@ -723,7 +497,6 @@ export function renderShoppingDialog() {
     container.appendChild(flatWrap);
   }
 
-  // Toggle footer buttons
   const hasAny = allItems.length > 0;
   const btnCopy = $('btnCopyShoppingList');
   if (btnCopy) btnCopy.disabled = !hasAny;
@@ -754,14 +527,21 @@ export function initShoppingList() {
 
   $('btnOpenShopping')?.addEventListener('click', openShoppingDialog);
 
-  $('btnShoppingAddSelected')?.addEventListener('click', () => {
-    const sel = $('selectShoppingAddRecipe');
-    const key = sel?.value;
-    if (!key) return;
-    const match = getAvailableRecipeSources().find((s) => s.key === key);
-    if (match?.recipe) {
-      addRecipeToShoppingList(match.recipe);
-    }
+  $('btnShoppingSelectAll')?.addEventListener('click', () => {
+    const selectable = getSelectableRecipes();
+    shoppingState.recipes = selectable.map((s) => ({
+      id: s.id,
+      title: s.title,
+      recipeSnapshot: clone(s.recipe)
+    }));
+    saveShoppingStorage();
+    renderShoppingDialog();
+  });
+
+  $('btnShoppingSelectNone')?.addEventListener('click', () => {
+    shoppingState.recipes = [];
+    saveShoppingStorage();
+    renderShoppingDialog();
   });
 
   const addCustomItem = () => {

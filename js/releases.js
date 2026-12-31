@@ -3,6 +3,15 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.8.1',
+    kind: 'Patch',
+    title: 'Einkaufsliste vereinfacht (Rezeptauswahl · einzigartige Zutaten ohne Mengen)',
+    changes: [
+      'Kochmodus entfernt für eine noch schlankere, fokussierte Oberfläche.',
+      'Einkaufsliste vereinfacht: Rezepte direkt per Checkbox auswählen (inkl. «Alle» / «Keine») – alle Zutaten werden einmalig (unique) und ohne Mengenangaben aufgelistet, gruppiert nach Supermarkt-Abteilungen.'
+    ]
+  },
+  {
     version: 'v1.8.0',
     kind: 'Minor',
     title: 'Interaktiver Kochmodus (mit Schritt-Timern) & Smarte Einkaufsliste',
