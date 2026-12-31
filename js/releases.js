@@ -3,6 +3,16 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.5.0',
+    kind: 'Minor',
+    title: 'Toner-/tintensparender 4-Karten-Duplex-Testdruck (Umrisse 1–4)',
+    changes: [
+      'Neue Option «Testdruck · 4 Karten Duplexdruck (nur Umrisse 1–4)» direkt im Druckdialog.',
+      'Druckt 4 Karten (2 × 2, exakt 120 × 80 mm) im A4-Querformat beidseitig nur mit dünnen Vektor-Umrissen und grossen Umriss-Zahlen 1–4 – ohne Farbflächen oder Fotos.',
+      'Enthält «↑ OBEN»-Markierungen, symmetrische Ausrichtstriche, Seitenbeschriftung (Vorderseite/Rückseite) sowie die gewählte Duplex-Wendung zum schnellen Prüfen von Passgenauigkeit und Drehrichtung.'
+    ]
+  },
+  {
     version: 'v1.4.0',
     kind: 'Minor',
     title: 'Aufgeräumte Code-Struktur & echtes Hamburger-Icon',

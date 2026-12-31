@@ -21,7 +21,7 @@
       <div style="min-inline-size:0;">
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes anzeigen" aria-haspopup="dialog">v1.4.0</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes anzeigen" aria-haspopup="dialog">v1.5.0</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -498,11 +498,18 @@
               <div class="radio-card-desc">Bis zu 4 wählbare Rezepte pro Bogen mit passgenau gespiegelter Rückseiten-Reihenfolge.</div>
             </div>
           </label>
+          <label class="radio-card">
+            <input type="radio" name="printMode" value="a4-duplex-test">
+            <div>
+              <div class="radio-card-title">Testdruck · 4 Karten Duplexdruck (nur Umrisse 1–4)</div>
+              <div class="radio-card-desc">Toner-/tintensparender A4-Querformat-Testbogen (2 × 2) nur mit dünnen Umrissen und den Zahlen 1–4 zum Prüfen von Wendung &amp; Passgenauigkeit.</div>
+            </div>
+          </label>
         </div>
       </fieldset>
 
       <div id="duplexOptions" hidden style="padding:0.85rem; background:var(--bg-subtle); border:1px solid var(--border-soft); border-radius:var(--radius-md); display:flex; flex-direction:column; gap:0.75rem;">
-        <div>
+        <div id="printSlotsSection">
           <div class="section-head" style="margin-block-end:0.45rem;">
             <span class="section-title">Rezepte für die Druck-Plätze auswählen</span>
             <button type="button" class="btn btn-ghost btn-sm" id="btnFillAllCurrent">Alle mit aktueller Karte</button>
