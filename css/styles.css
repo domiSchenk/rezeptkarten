@@ -1097,13 +1097,14 @@ dialog {
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-lg);
   padding: 0;
-  max-inline-size: min(640px, calc(100dvw - 2rem));
+  max-inline-size: min(640px, calc(100dvw - 1.5rem));
   inline-size: 100%;
-  max-block-size: calc(100dvh - 2.5rem);
+  max-block-size: calc(100dvh - 2rem);
   background: var(--bg-panel);
   color: var(--ink-primary);
   box-shadow: 0 24px 60px rgba(24, 20, 16, 0.24);
-  overflow: clip;
+  overflow: hidden;
+  touch-action: pan-y;
 }
 
 dialog[open] {
@@ -1126,10 +1127,11 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
   padding: 1rem 1.25rem;
   border-block-end: 1px solid var(--border-soft);
   background: var(--bg-subtle);
+  flex-shrink: 0;
 }
 
 .dialog-header h1 {
@@ -1137,15 +1139,60 @@ dialog::backdrop {
   font-family: var(--font-serif);
   font-size: 1.15rem;
   font-weight: 600;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
 }
 
 .dialog-body {
   padding: 1.2rem 1.25rem;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-inline-size: 0;
+}
+
+/* Prevent flex/grid/fieldset/select/code children from expanding modals horizontally (esp. iOS Safari) */
+dialog .dialog-body > *,
+dialog fieldset,
+dialog .field,
+dialog .form-section,
+dialog .radio-card > div,
+dialog .duplex-diagram-box,
+dialog #duplexOptions > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+dialog .input,
+dialog .textarea,
+dialog select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  text-overflow: ellipsis;
+}
+
+dialog .section-head {
+  flex-wrap: wrap;
+}
+
+dialog .btn {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+dialog code,
+dialog .callout,
+dialog .hint,
+dialog .radio-card-title,
+dialog .radio-card-desc,
+dialog .checkbox-row span {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .dialog-footer {
@@ -1156,6 +1203,7 @@ dialog::backdrop {
   justify-content: flex-end;
   gap: 0.5rem;
   background: var(--bg-subtle);
+  flex-shrink: 0;
 }
 
 .modal-tabs {
@@ -1176,6 +1224,7 @@ dialog::backdrop {
   white-space: pre-wrap;
   word-break: break-all;
   max-block-size: 170px;
+  overflow-x: hidden;
   overflow-y: auto;
   color: var(--ink-primary);
 }
@@ -1200,6 +1249,7 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+  min-inline-size: 0;
 }
 
 .radio-card {
@@ -1210,6 +1260,7 @@ dialog::backdrop {
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-md);
   cursor: pointer;
+  min-inline-size: 0;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
@@ -1221,6 +1272,7 @@ dialog::backdrop {
 .radio-card input[type="radio"] {
   accent-color: var(--accent);
   margin-block-start: 3px;
+  flex-shrink: 0;
 }
 
 .radio-card-title {
@@ -1275,23 +1327,29 @@ dialog::backdrop {
 
 .print-slots-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.55rem;
 }
 
 .print-slots-grid.cols-1 {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (max-width: 520px) {
-  .print-slots-grid { grid-template-columns: 1fr; }
+  .print-slots-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .duplex-diagram {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.7rem;
   margin-block-start: 0.35rem;
+}
+
+@media (max-width: 560px) {
+  .duplex-diagram {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .duplex-diagram-box {
@@ -1299,6 +1357,7 @@ dialog::backdrop {
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-sm);
   padding: 0.55rem;
+  min-inline-size: 0;
 }
 
 .duplex-diagram-title {
@@ -1311,12 +1370,12 @@ dialog::backdrop {
 
 .duplex-mini-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
 }
 
 .duplex-mini-grid.cols-1 {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .duplex-mini-cell {
@@ -1330,6 +1389,7 @@ dialog::backdrop {
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--ink-primary);
+  min-inline-size: 0;
 }
 
 .duplex-mini-cell.empty {
@@ -1342,6 +1402,200 @@ dialog::backdrop {
   background: #ffffff;
   border: 1px solid var(--ink-secondary);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= PRINTER CALIBRATION BAR & WIZARD ================= */
+.calibration-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #dfd0bc;
+  border-radius: var(--radius-md);
+  background: #faf6f0;
+  min-inline-size: 0;
+}
+
+.calibration-bar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-inline-size: 0;
+  flex: 1 1 180px;
+}
+
+.wizard-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.wizard-step-pill {
+  text-align: center;
+  padding: 0.42rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.wizard-step-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.wizard-step-pill.is-done {
+  background: #edf3e4;
+  border-color: #c5d1ad;
+  color: #46482f;
+}
+
+.wizard-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-inline-size: 0;
+}
+
+.wizard-checklist {
+  margin: 0.45rem 0 0;
+  padding-inline-start: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.wizard-status-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-subtle);
+  font-size: 0.84rem;
+}
+
+.wizard-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.wizard-card {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.wizard-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+@media (max-width: 440px) {
+  .wizard-choice-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wizard-choice-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.wizard-auto-hint {
+  color: #46482f;
+  background: #edf3e4;
+  border: 1px solid #c5d1ad;
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.55rem;
+}
+
+.wizard-offset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .wizard-offset-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wizard-offset-grid .qty-stepper {
+  align-self: flex-start;
+}
+
+.wizard-mm-input {
+  inline-size: 68px;
+}
+
+.wizard-preview-box {
+  background: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.wizard-preview-svg {
+  inline-size: 100%;
+  max-inline-size: 250px;
+  block-size: auto;
+}
+
+.wizard-summary-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.wizard-summary-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-block-end: 0.35rem;
+  border-block-end: 1px solid var(--border-soft);
+  font-size: 0.84rem;
+}
+
+.wizard-summary-list > div:last-child {
+  border-block-end: none;
+  padding-block-end: 0;
+}
+
+.wizard-summary-list dt {
+  color: var(--ink-secondary);
+}
+
+.wizard-summary-list dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1364,6 +1618,30 @@ dialog::backdrop {
   /* Keep form controls >= 16px on mobile so iOS Safari never auto-zooms */
   .input, .textarea, .stage-controls select {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  dialog {
+    max-inline-size: calc(100dvw - 1rem);
+    max-block-size: calc(100dvh - 1.5rem);
+  }
+
+  .dialog-header {
+    padding: 0.85rem 0.95rem;
+  }
+
+  .dialog-header h1 {
+    font-size: 1.04rem;
+  }
+
+  .dialog-body {
+    padding: 0.95rem;
+    gap: 0.85rem;
+  }
+
+  .dialog-footer {
+    padding: 0.75rem 0.95rem;
   }
 }
 

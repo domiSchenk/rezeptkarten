@@ -109,6 +109,15 @@ export function createBlankRecipe() {
   };
 }
 
+export function createDefaultPrinterCalibration() {
+  return {
+    flip: 'short',
+    rotateBack180: false,
+    offsetX: 0,
+    offsetY: 0
+  };
+}
+
 export const state = {
   recipe: createDefaultRecipe(),
   collection: [],
@@ -118,7 +127,8 @@ export const state = {
     density: 'auto',
     minimalInk: false,
     showFrame: true,
-    view: 'both'
+    view: 'both',
+    printerCalibration: createDefaultPrinterCalibration()
   }
 };
 
@@ -139,7 +149,14 @@ export function loadStorage() {
       state.recipe = { ...createBlankRecipe(), ...parsed.current };
     }
     if (parsed.settings) {
-      state.settings = { ...state.settings, ...parsed.settings };
+      state.settings = {
+        ...state.settings,
+        ...parsed.settings,
+        printerCalibration: {
+          ...createDefaultPrinterCalibration(),
+          ...(parsed.settings.printerCalibration || {})
+        }
+      };
     }
   } catch (err) {
     console.warn('Storage load failed:', err);

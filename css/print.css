@@ -75,14 +75,13 @@
   }
 
   .print-sheet-a4-landscape {
+    position: relative;
     width: 297mm;
     height: 210mm;
-    display: grid;
-    grid-template-columns: 120mm 120mm;
-    grid-template-rows: 80mm 80mm;
-    column-gap: 8mm;
-    row-gap: 8mm;
-    place-content: center;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     page-break-after: always;
     break-after: page;
     background: #ffffff;
@@ -91,6 +90,72 @@
   .print-sheet-a4-landscape:last-child {
     page-break-after: auto;
     break-after: auto;
+  }
+
+  .print-sheet-a4-landscape-grid {
+    display: grid;
+    grid-template-columns: 120mm 120mm;
+    grid-template-rows: 80mm 80mm;
+    column-gap: 8mm;
+    row-gap: 8mm;
+    transform: translate(var(--duplex-offset-x, 0mm), var(--duplex-offset-y, 0mm));
+  }
+
+  .print-sheet-cell .is-rotated-180 {
+    transform: rotate(180deg);
+    transform-origin: center center;
+  }
+
+  /* Ultra-light edge axis guides on test-print back sheet to read X/Y correction direction directly on paper */
+  .test-axis-guide {
+    position: absolute;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-size: 6.8pt;
+    font-weight: 600;
+    color: #444444;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .test-axis-top {
+    top: 5.5mm;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .test-axis-bottom {
+    bottom: 5.5mm;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .test-axis-left {
+    left: 5.5mm;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .test-axis-right {
+    right: 5.5mm;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .test-sheet-meta-left {
+    position: absolute;
+    bottom: 5.5mm;
+    left: 24.5mm;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-size: 6pt;
+    color: #666666;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .test-sheet-cal-footer {
+    position: absolute;
+    bottom: 5.5mm;
+    right: 24.5mm;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-size: 6pt;
+    color: #666666;
+    pointer-events: none;
+    white-space: nowrap;
   }
 
   .print-sheet-a4-portrait {

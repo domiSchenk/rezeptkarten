@@ -3,6 +3,17 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.7.0',
+    kind: 'Minor',
+    title: 'Drucker-Assistent (180°-Drehung & mm-Versatz) + Mobile Modale',
+    changes: [
+      'Neuer 3-Schritte-Drucker-Assistent im Druckdialog: Testdruck 1–4 mit Achsen-Markierungen (← X− / X+ → und ↑ Y− / ↓ Y+) ausdrucken und direkt anhand des Ergebnisses kalibrieren.',
+      'Unterstützt jetzt alle 4 Duplex-Spiegelungen (inkl. Diagonal), optionale 180°-Drehung der Rückseitenkarten sowie feinen mm-Versatz für lange Kante (X) und kurze Kante (Y) in 0.5-mm-Schritten.',
+      'Die gespeicherte Drucker-Kalibrierung wird automatisch auf alle künftigen 4-Karten-Rezeptbögen angewendet.',
+      'Horizontales Scrollen in allen Modalen (Drucken, Drucker-Assistent, Import, Export, Teilen, Release Notes) auf Mobilgeräten und iOS Safari vollständig behoben.'
+    ]
+  },
+  {
     version: 'v1.6.0',
     kind: 'Minor',
     title: 'Safari-Update-Mechanismus & Cache-Busting',

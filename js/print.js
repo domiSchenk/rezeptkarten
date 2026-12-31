@@ -1,6 +1,63 @@
-// ================= PRINT BUILDER, DUPLEX DIAGRAM & RECIPE SLOT PICKER =================
-import { $, state, clone } from './state.js';
+// ================= PRINT BUILDER, DUPLEX DIAGRAM, CALIBRATION & RECIPE SLOT PICKER =================
+import { $, state, clone, saveStorage, createDefaultPrinterCalibration } from './state.js';
 import { renderCardDataIntoDom } from './card-renderer.js';
+
+export const FLIP_LABELS = {
+  short: 'Kurze Kante',
+  long: 'Lange Kante',
+  none: 'Nicht gespiegelt (1:1)',
+  both: 'Diagonal (beide Achsen)'
+};
+
+export function getPrinterCalibration() {
+  const base = createDefaultPrinterCalibration();
+  const cur = state.settings?.printerCalibration || {};
+  const flip = Object.prototype.hasOwnProperty.call(FLIP_LABELS, cur.flip) ? cur.flip : base.flip;
+  return {
+    flip,
+    rotateBack180: Boolean(cur.rotateBack180),
+    offsetX: clampOffset(cur.offsetX, -20, 20),
+    offsetY: clampOffset(cur.offsetY, -15, 15)
+  };
+}
+
+export function clampOffset(val, min, max) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return 0;
+  const clamped = Math.max(min, Math.min(max, n));
+  return Math.round(clamped * 2) / 2; // 0.5 mm precision
+}
+
+export function formatSignedMm(val) {
+  const n = Number(val) || 0;
+  if (Math.abs(n) < 0.05) return '0 mm';
+  const sign = n > 0 ? '+' : '−';
+  const abs = Math.abs(n);
+  const str = Number.isInteger(abs) ? String(abs) : abs.toFixed(1);
+  return `${sign}${str} mm`;
+}
+
+export function formatCalibrationSummary(cal = getPrinterCalibration()) {
+  const flipTxt = FLIP_LABELS[cal.flip] || cal.flip;
+  const rotTxt = cal.rotateBack180 ? '180° gedreht' : '0°';
+  const isDefault = cal.flip === 'short' && !cal.rotateBack180 && cal.offsetX === 0 && cal.offsetY === 0;
+  if (isDefault) {
+    return 'Standard (Kurze Kante · 0° · 0 mm Versatz)';
+  }
+  return `${flipTxt} · ${rotTxt} · X ${formatSignedMm(cal.offsetX)} · Y ${formatSignedMm(cal.offsetY)}`;
+}
+
+export function renderCalibrationSummary() {
+  const cal = getPrinterCalibration();
+  const summaryEl = $('calibrationSummaryText');
+  if (summaryEl) {
+    summaryEl.textContent = formatCalibrationSummary(cal);
+  }
+  const flipSel = $('duplexFlipSelect');
+  if (flipSel && flipSel.value !== cal.flip) {
+    flipSel.value = cal.flip;
+  }
+}
 
 export function getAllSelectableRecipes() {
   const options = [
@@ -29,6 +86,7 @@ export function getBackSlotOrder(mode, flip) {
   // 2x2 on A4 Landscape: Front is [0, 1] / [2, 3]
   if (flip === 'short') return [1, 0, 3, 2]; // Left <-> Right (book flip)
   if (flip === 'long') return [2, 3, 0, 1];  // Top <-> Bottom (calendar flip)
+  if (flip === 'both') return [3, 2, 1, 0];  // Diagonal 180° slot swap
   return [0, 1, 2, 3];                       // 1:1 no mirroring
 }
 
@@ -49,6 +107,8 @@ export function renderPrintDialogOptions() {
   $('duplexFlipField').hidden = isPortrait3;
   const slotsSection = $('printSlotsSection');
   if (slotsSection) slotsSection.hidden = isTest;
+
+  renderCalibrationSummary();
 
   if (!isTest) {
     const slotLabels = isPortrait3
@@ -108,8 +168,10 @@ export function renderDuplexDiagram() {
   const isPortrait3 = mode === 'a4-portrait-duplex';
   const isTest = mode === 'a4-duplex-test';
   const flip = $('duplexFlipSelect').value;
+  const cal = getPrinterCalibration();
   const count = isPortrait3 ? 3 : 4;
   const backOrder = getBackSlotOrder(mode, flip);
+  const rotSuffix = (!isPortrait3 && cal.rotateBack180) ? ' ↻180°' : '';
 
   const mkGrid = (title, items) => {
     const box = document.createElement('div');
@@ -139,7 +201,7 @@ export function renderDuplexDiagram() {
         isEmpty: false,
         isOutline: true
       }))),
-      mkGrid('Seite 2 · Rückseiten', backOrder.map((idx) => ({
+      mkGrid(`Seite 2 · Rückseiten${rotSuffix}`, backOrder.map((idx) => ({
         label: `${idx + 1} · Rückseite`,
         isEmpty: false,
         isOutline: true
@@ -155,7 +217,7 @@ export function renderDuplexDiagram() {
       isEmpty: !rec,
       isOutline: false
     }))),
-    mkGrid('Seite 2 · Rückseiten', backOrder.map((idx) => {
+    mkGrid(`Seite 2 · Rückseiten${rotSuffix}`, backOrder.map((idx) => {
       const rec = slots[idx];
       return {
         label: rec ? `${idx + 1}: ${rec.title || 'Rezept'}` : `${idx + 1}: Leer`,
@@ -279,11 +341,14 @@ export function createTestPrintCard(cardNumber, sideLabel, metaLabel) {
   return card;
 }
 
-export function wrapPrintCell(cardEl, withCropMarks) {
+export function wrapPrintCell(cardEl, withCropMarks, rotate180 = false) {
   if (!cardEl) {
     const empty = document.createElement('div');
     empty.className = 'print-sheet-cell-empty';
     return empty;
+  }
+  if (rotate180) {
+    cardEl.classList.add('is-rotated-180');
   }
   const cell = document.createElement('div');
   cell.className = 'print-sheet-cell';
@@ -296,6 +361,80 @@ export function wrapPrintCell(cardEl, withCropMarks) {
     });
   }
   return cell;
+}
+
+function createLandscapeSheet(cardElements, { withCrop = true, offsetX = 0, offsetY = 0, rotate180 = false, axisGuides = false, calSummary = '' } = {}) {
+  const sheet = document.createElement('div');
+  sheet.className = 'print-sheet-a4-landscape';
+
+  const grid = document.createElement('div');
+  grid.className = 'print-sheet-a4-landscape-grid';
+  if (offsetX || offsetY) {
+    grid.style.setProperty('--duplex-offset-x', `${offsetX}mm`);
+    grid.style.setProperty('--duplex-offset-y', `${offsetY}mm`);
+  }
+
+  cardElements.forEach((cardEl) => {
+    grid.appendChild(wrapPrintCell(cardEl, withCrop, rotate180));
+  });
+  sheet.appendChild(grid);
+
+  if (axisGuides) {
+    const guides = [
+      { cls: 'test-axis-guide test-axis-top', text: '↑ Y− (kurze Kante)' },
+      { cls: 'test-axis-guide test-axis-bottom', text: '↓ Y+ (kurze Kante)' },
+      { cls: 'test-axis-guide test-axis-left', text: '← X−' },
+      { cls: 'test-axis-guide test-axis-right', text: 'X+ →' },
+      { cls: 'test-sheet-meta-left', text: 'Seite 2 · X = lange Kante, Y = kurze Kante' },
+      { cls: 'test-sheet-cal-footer', text: calSummary }
+    ];
+    guides.forEach(({ cls, text }) => {
+      const g = document.createElement('div');
+      g.className = cls;
+      g.textContent = text;
+      sheet.appendChild(g);
+    });
+  }
+
+  return sheet;
+}
+
+export function buildDuplexTestPrintDom(cal = getPrinterCalibration(), withCrop = true) {
+  const printArea = $('printArea');
+  const pageStyle = $('dynamicPageStyle');
+  printArea.innerHTML = '';
+  pageStyle.textContent = '@media print { @page { size: A4 landscape; margin: 0; } }';
+
+  const flipLabel = FLIP_LABELS[cal.flip] || cal.flip;
+  const rotLabel = cal.rotateBack180 ? ' · 180°' : '';
+
+  // Front page order: [1, 2] / [3, 4]
+  const frontCards = [1, 2, 3, 4].map((num) =>
+    createTestPrintCard(num, `VORDERSEITE · KARTE ${num}`, '120 × 80 mm · Testdruck (Umrisse)')
+  );
+  const frontSheet = createLandscapeSheet(frontCards, { withCrop });
+
+  // Exact mirrored back page order + saved rotation & X/Y offset calibration
+  const backOrder = getBackSlotOrder('a4-duplex', cal.flip);
+  const backCards = backOrder.map((idx) => {
+    const num = idx + 1;
+    return createTestPrintCard(num, `RÜCKSEITE · KARTE ${num}`, `120 × 80 mm · ${flipLabel}${rotLabel}`);
+  });
+  const backSheet = createLandscapeSheet(backCards, {
+    withCrop,
+    offsetX: cal.offsetX,
+    offsetY: cal.offsetY,
+    rotate180: cal.rotateBack180,
+    axisGuides: true,
+    calSummary: `Korrektur: ${formatCalibrationSummary(cal)}`
+  });
+
+  printArea.append(frontSheet, backSheet);
+}
+
+export function triggerDuplexTestPrint(cal = getPrinterCalibration(), withCrop = true) {
+  buildDuplexTestPrintDom(cal, withCrop);
+  setTimeout(() => window.print(), 120);
 }
 
 export function executePrint() {
@@ -342,55 +481,36 @@ export function executePrint() {
   } else if (mode === 'a4-duplex') {
     pageStyle.textContent = '@media print { @page { size: A4 landscape; margin: 0; } }';
     const flip = $('duplexFlipSelect').value;
+    const cal = { ...getPrinterCalibration(), flip };
+    state.settings.printerCalibration.flip = flip;
+    saveStorage();
+
     const slots = [0, 1, 2, 3].map((i) => resolvePrintSlotRecipe(state.printSlots[i]));
     const pairs = slots.map((rec) => (rec ? createPrintCardPair(rec) : null));
 
-    // Front page order: [0, 1] / [2, 3]
-    const frontSheet = document.createElement('div');
-    frontSheet.className = 'print-sheet-a4-landscape';
-    pairs.forEach((p) => {
-      frontSheet.appendChild(wrapPrintCell(p ? p.front : null, withCrop));
-    });
+    const frontSheet = createLandscapeSheet(
+      pairs.map((p) => (p ? p.front : null)),
+      { withCrop }
+    );
 
-    // Exact mirrored back page order matching the selected duplex flip axis
-    const backOrder = getBackSlotOrder('a4-duplex', flip);
-    const backSheet = document.createElement('div');
-    backSheet.className = 'print-sheet-a4-landscape';
-    backOrder.forEach((idx) => {
-      const p = pairs[idx];
-      backSheet.appendChild(wrapPrintCell(p ? p.back : null, withCrop));
-    });
+    const backOrder = getBackSlotOrder('a4-duplex', cal.flip);
+    const backSheet = createLandscapeSheet(
+      backOrder.map((idx) => (pairs[idx] ? pairs[idx].back : null)),
+      {
+        withCrop,
+        offsetX: cal.offsetX,
+        offsetY: cal.offsetY,
+        rotate180: cal.rotateBack180
+      }
+    );
 
     printArea.append(frontSheet, backSheet);
   } else if (mode === 'a4-duplex-test') {
-    pageStyle.textContent = '@media print { @page { size: A4 landscape; margin: 0; } }';
     const flip = $('duplexFlipSelect').value;
-    const flipLabels = {
-      short: 'Kurze Kante',
-      long: 'Lange Kante',
-      none: 'Nicht gespiegelt (1:1)'
-    };
-    const flipLabel = flipLabels[flip] || flip;
-
-    // Front page order: [1, 2] / [3, 4]
-    const frontSheet = document.createElement('div');
-    frontSheet.className = 'print-sheet-a4-landscape';
-    [1, 2, 3, 4].forEach((num) => {
-      const card = createTestPrintCard(num, `VORDERSEITE · KARTE ${num}`, '120 × 80 mm · Testdruck (Umrisse)');
-      frontSheet.appendChild(wrapPrintCell(card, withCrop));
-    });
-
-    // Exact mirrored back page order matching the selected duplex flip axis
-    const backOrder = getBackSlotOrder('a4-duplex', flip);
-    const backSheet = document.createElement('div');
-    backSheet.className = 'print-sheet-a4-landscape';
-    backOrder.forEach((idx) => {
-      const num = idx + 1;
-      const card = createTestPrintCard(num, `RÜCKSEITE · KARTE ${num}`, `120 × 80 mm · Wendung: ${flipLabel}`);
-      backSheet.appendChild(wrapPrintCell(card, withCrop));
-    });
-
-    printArea.append(frontSheet, backSheet);
+    const cal = { ...getPrinterCalibration(), flip };
+    state.settings.printerCalibration.flip = flip;
+    saveStorage();
+    buildDuplexTestPrintDom(cal, withCrop);
   }
 
   $('printDialog').close();

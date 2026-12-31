@@ -9,24 +9,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1.6.0">
-  <link rel="stylesheet" href="css/card.css?v=1.6.0">
-  <link rel="stylesheet" href="css/print.css?v=1.6.0">
+  <link rel="stylesheet" href="css/styles.css?v=1.7.0">
+  <link rel="stylesheet" href="css/card.css?v=1.7.0">
+  <link rel="stylesheet" href="css/print.css?v=1.7.0">
   <style id="dynamicPageStyle"></style>
   <script type="importmap">
     {
       "imports": {
-        "./js/state.js": "./js/state.js?v=1.6.0",
-        "./js/parser.js": "./js/parser.js?v=1.6.0",
-        "./js/markdown.js": "./js/markdown.js?v=1.6.0",
-        "./js/scaler.js": "./js/scaler.js?v=1.6.0",
-        "./js/card-renderer.js": "./js/card-renderer.js?v=1.6.0",
-        "./js/canvas-export.js": "./js/canvas-export.js?v=1.6.0",
-        "./js/print.js": "./js/print.js?v=1.6.0",
-        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.6.0",
-        "./js/releases.js": "./js/releases.js?v=1.6.0",
-        "./js/editor.js": "./js/editor.js?v=1.6.0",
-        "./js/updater.js": "./js/updater.js?v=1.6.0"
+        "./js/state.js": "./js/state.js?v=1.7.0",
+        "./js/parser.js": "./js/parser.js?v=1.7.0",
+        "./js/markdown.js": "./js/markdown.js?v=1.7.0",
+        "./js/scaler.js": "./js/scaler.js?v=1.7.0",
+        "./js/card-renderer.js": "./js/card-renderer.js?v=1.7.0",
+        "./js/canvas-export.js": "./js/canvas-export.js?v=1.7.0",
+        "./js/print.js": "./js/print.js?v=1.7.0",
+        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.7.0",
+        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.7.0",
+        "./js/releases.js": "./js/releases.js?v=1.7.0",
+        "./js/editor.js": "./js/editor.js?v=1.7.0",
+        "./js/updater.js": "./js/updater.js?v=1.7.0"
       }
     }
   </script>
@@ -38,7 +39,7 @@
       <div style="min-inline-size:0;">
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.6.0</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.7.0</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -551,6 +552,7 @@
           <select id="duplexFlipSelect" class="input">
             <option value="short" selected>Kurze Kante spiegeln (Horizontal: links ↔ rechts · Buchwendung)</option>
             <option value="long">Lange Kante spiegeln (Vertikal: oben ↕ unten · Kalenderwendung)</option>
+            <option value="both">Beide Achsen spiegeln (Diagonal 180°: 4, 3 / 2, 1)</option>
             <option value="none">Nicht spiegeln (1:1 gleiche Reihenfolge)</option>
           </select>
         </div>
@@ -561,18 +563,165 @@
         </div>
       </div>
 
+      <div class="calibration-bar" id="printerCalibrationBar">
+        <div class="calibration-bar-info">
+          <span class="section-title">Drucker-Kalibrierung (4er-Duplex)</span>
+          <span class="hint" id="calibrationSummaryText">Standard (Kurze Kante · 0° · 0 mm Versatz)</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnOpenPrinterWizard">Drucker-Assistent</button>
+      </div>
+
       <label class="checkbox-row" for="chkPrintCropMarks">
         <input type="checkbox" id="chkPrintCropMarks" checked>
         <span>Feine Schnittmarken auf A4-Bögen drucken</span>
       </label>
 
       <div class="callout">
-        <strong>Druck-Tipp:</strong> Wähle im Browser-Druckdialog <strong>«Skalierung: 100 % / Tatsächliche Grösse»</strong>, aktiviere <strong>«Hintergrundgrafiken»</strong> und stelle beim Duplexdruck genau dieselbe Wendung (Kurze/Lange Kante) ein wie oben gewählt.
+        <strong>Druck-Tipp:</strong> Wähle im Browser-Druckdialog <strong>«Skalierung: 100 % / Tatsächliche Grösse»</strong>, aktiviere <strong>«Hintergrundgrafiken»</strong> und richte bei Versatz oder verdrehter Rückseite einmalig den <strong>Drucker-Assistenten</strong> ein.
       </div>
     </div>
     <div class="dialog-footer">
       <button type="button" class="btn" data-close-dialog="printDialog">Abbrechen</button>
       <button type="button" class="btn btn-primary" id="btnConfirmPrint" autofocus>Jetzt drucken / PDF sichern</button>
+    </div>
+  </dialog>
+
+  <!-- ================= PRINTER CALIBRATION WIZARD DIALOG ================= -->
+  <dialog id="printerWizardDialog" closedby="any" aria-labelledby="printerWizardTitle">
+    <div class="dialog-header">
+      <h1 id="printerWizardTitle">Drucker-Assistent (4er-Duplex)</h1>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-dialog="printerWizardDialog" aria-label="Dialog schliessen">✕</button>
+    </div>
+    <div class="dialog-body">
+      <ol class="wizard-steps" aria-label="Schritte der Drucker-Einrichtung">
+        <li class="wizard-step-pill is-active" id="wizStepBadge1" aria-current="step">1. Testdruck</li>
+        <li class="wizard-step-pill" id="wizStepBadge2">2. Anpassen</li>
+        <li class="wizard-step-pill" id="wizStepBadge3">3. Prüfen &amp; Speichern</li>
+      </ol>
+
+      <!-- STEP 1 -->
+      <section class="wizard-pane" id="wizPane1">
+        <div class="callout">
+          <strong>So kalibrierst du deinen Drucker in 2 Minuten (toner-/tintensparend):</strong>
+          <ol class="wizard-checklist">
+            <li>Klicke auf <strong>«Testdruck 1–4 drucken»</strong> – es werden nur dünne Umrisse und die Zahlen 1–4 gedruckt.</li>
+            <li>Wähle im Drucker-Dialog <strong>A4 Querformat</strong>, <strong>Skalierung 100 %</strong> und <strong>Beidseitig / Duplex</strong> (empfohlen: Kurze Kante).</li>
+            <li>Halte das Blatt danach gegen das Licht und trage im nächsten Schritt Drehung &amp; mm-Versatz ein.</li>
+          </ol>
+        </div>
+
+        <div class="wizard-status-box">
+          <span class="hint">Aktuelle Einstellung:</span>
+          <strong id="wizCurrentCalStep1">Standard (Kurze Kante · 0° · 0 mm Versatz)</strong>
+        </div>
+
+        <div class="wizard-action-row">
+          <button type="button" class="btn btn-primary" id="btnWizPrintTest">Testdruck 1–4 drucken (nur Umrisse)</button>
+          <button type="button" class="btn" id="btnWizSkipToStep2">Ich habe schon einen Ausdruck → Weiter</button>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="wizard-pane" id="wizPane2" hidden>
+        <div class="wizard-card">
+          <h2 class="section-title">A · Welche Zahl liegt direkt hinter Karte 1?</h2>
+          <div class="hint">Halte das Blatt gegen das Licht und schaue, welche Zahl auf der Rückseite genau hinter <strong>Vorderseite · Karte 1</strong> liegt:</div>
+          <div class="wizard-choice-grid" role="group" aria-label="Zahl hinter Karte 1 wählen">
+            <button type="button" class="btn btn-sm wizard-choice-btn" data-wiz-behind1="1" aria-pressed="false">1 (passt!)</button>
+            <button type="button" class="btn btn-sm wizard-choice-btn" data-wiz-behind1="2" aria-pressed="false">2</button>
+            <button type="button" class="btn btn-sm wizard-choice-btn" data-wiz-behind1="3" aria-pressed="false">3</button>
+            <button type="button" class="btn btn-sm wizard-choice-btn" data-wiz-behind1="4" aria-pressed="false">4</button>
+          </div>
+          <div class="hint wizard-auto-hint" id="wizFlipAutoHint" hidden></div>
+          <div class="field" style="margin-block-start:0.45rem;">
+            <label for="wizFlipSelect">Oder Spiegelung direkt wählen:</label>
+            <select id="wizFlipSelect" class="input">
+              <option value="short">Kurze Kante (links ↔ rechts: 2, 1 / 4, 3)</option>
+              <option value="long">Lange Kante (oben ↕ unten: 3, 4 / 1, 2)</option>
+              <option value="both">Beide Achsen (diagonal: 4, 3 / 2, 1)</option>
+              <option value="none">Nicht spiegeln (1:1: 1, 2 / 3, 4)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="wizard-card">
+          <h2 class="section-title">B · Steht «↑ OBEN» auf der Rückseite auf dem Kopf?</h2>
+          <label class="checkbox-row" for="wizRotate180">
+            <input type="checkbox" id="wizRotate180">
+            <span><strong>Rückseite um 180° drehen</strong> (aktivieren, wenn «↑ OBEN» hinten nach unten zeigt)</span>
+          </label>
+        </div>
+
+        <div class="wizard-card">
+          <h2 class="section-title">C · Versatz ausgleichen (in mm)</h2>
+          <div class="hint">Schaue auf <strong>Seite 2 (Rückseite)</strong> und halte das Blatt gegen das Licht. Die kleinen Pfeile am Rand von Seite 2 (<code>← X−</code> / <code>X+ →</code> und <code>↑ Y−</code> / <code>↓ Y+</code>) zeigen dir die genaue Richtung, in die die Rückseite geschoben wird:</div>
+
+          <div class="wizard-offset-grid">
+            <div class="field">
+              <label for="wizOffsetX">Lange Kante · X-Versatz (mm)</label>
+              <div class="qty-stepper" role="group" aria-label="X-Versatz in mm anpassen">
+                <button type="button" class="qty-step-btn" id="btnWizXMinus" aria-label="X um 0.5 mm verringern">−</button>
+                <input type="text" id="wizOffsetX" class="qty-step-input wizard-mm-input" inputmode="decimal" value="0" aria-label="X-Versatz in mm">
+                <button type="button" class="qty-step-btn" id="btnWizXPlus" aria-label="X um 0.5 mm erhöhen">+</button>
+              </div>
+              <span class="hint">Richtung <code>X+ →</code> = Plus (+), Richtung <code>← X−</code> = Minus (−)</span>
+            </div>
+
+            <div class="field">
+              <label for="wizOffsetY">Kurze Kante · Y-Versatz (mm)</label>
+              <div class="qty-stepper" role="group" aria-label="Y-Versatz in mm anpassen">
+                <button type="button" class="qty-step-btn" id="btnWizYMinus" aria-label="Y um 0.5 mm verringern">−</button>
+                <input type="text" id="wizOffsetY" class="qty-step-input wizard-mm-input" inputmode="decimal" value="0" aria-label="Y-Versatz in mm">
+                <button type="button" class="qty-step-btn" id="btnWizYPlus" aria-label="Y um 0.5 mm erhöhen">+</button>
+              </div>
+              <span class="hint">Richtung <code>↓ Y+</code> = Plus (+), Richtung <code>↑ Y−</code> = Minus (−)</span>
+            </div>
+          </div>
+
+          <div class="wizard-preview-box">
+            <svg viewBox="0 0 190 114" class="wizard-preview-svg" aria-hidden="true">
+              <text x="95" y="9" text-anchor="middle" font-size="6.5" fill="#7c7062">↑ Y−</text>
+              <text x="95" y="111" text-anchor="middle" font-size="6.5" fill="#7c7062">↓ Y+</text>
+              <text x="4" y="59" text-anchor="start" font-size="6.5" fill="#7c7062">← X−</text>
+              <text x="186" y="59" text-anchor="end" font-size="6.5" fill="#7c7062">X+ →</text>
+              <!-- Reference front frame -->
+              <rect x="45" y="20" width="100" height="72" rx="2" fill="none" stroke="#c8beb0" stroke-width="1" stroke-dasharray="3 2"/>
+              <text x="95" y="31" text-anchor="middle" font-size="5.5" fill="#84786a">Vorderseite (Referenz)</text>
+              <!-- Shifted back frame -->
+              <g id="wizPreviewBackRect" transform="translate(0, 0)">
+                <rect x="45" y="20" width="100" height="72" rx="2" fill="rgba(130, 131, 94, 0.08)" stroke="#6f704e" stroke-width="1.4"/>
+                <text id="wizPreviewBackLabel" x="95" y="60" text-anchor="middle" font-size="6.5" font-weight="600" fill="#46482f">↑ OBEN · 0°</text>
+              </g>
+            </svg>
+            <div class="hint" id="wizPreviewMeta" style="text-align:center;">Versatz Rückseite: X 0 mm · Y 0 mm</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="wizard-pane" id="wizPane3" hidden>
+        <div class="wizard-card">
+          <h2 class="section-title">Deine neue Drucker-Kalibrierung</h2>
+          <dl class="wizard-summary-list">
+            <div><dt>Duplex-Spiegelung</dt><dd id="wizSummaryFlip">Kurze Kante</dd></div>
+            <div><dt>Rückseiten-Drehung</dt><dd id="wizSummaryRotate">Normal (0°)</dd></div>
+            <div><dt>Lange Kante (X)</dt><dd id="wizSummaryX">0 mm</dd></div>
+            <div><dt>Kurze Kante (Y)</dt><dd id="wizSummaryY">0 mm</dd></div>
+          </dl>
+          <div class="hint">Diese Werte werden in deinem Browser gespeichert und ab sofort automatisch für alle 4-Karten-Duplexdrucke angewendet.</div>
+        </div>
+
+        <div class="wizard-action-row">
+          <button type="button" class="btn btn-olive" id="btnWizVerifyPrint">Kontroll-Testdruck drucken</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnWizReset">Auf Standard zurücksetzen</button>
+        </div>
+      </section>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn" id="btnWizPrev" hidden>Zurück</button>
+      <button type="button" class="btn" data-close-dialog="printerWizardDialog">Abbrechen</button>
+      <button type="button" class="btn btn-primary" id="btnWizNext">Weiter</button>
+      <button type="button" class="btn btn-primary" id="btnWizSave" hidden>Speichern &amp; fertig</button>
     </div>
   </dialog>
 
@@ -590,7 +739,7 @@
         <div class="hint" style="margin-block-end:0.7rem;">
           Speichere die exportierte <code>.md</code>-Datei im Ordner <code>recipes/</code> deines Repos (und das dazugehörige Foto unter <code>recipes/images/</code>). Nach dem Push erscheint das Rezept automatisch in der App unter «3. Rezepte» und im Druckdialog.
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.55rem;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap:0.55rem;">
           <button type="button" class="btn btn-primary" id="btnDownloadMd">Markdown (.md)</button>
           <button type="button" class="btn" id="btnDownloadMdAndImg">Markdown + Bild (.jpg)</button>
           <button type="button" class="btn" id="btnCopyMd">Markdown kopieren</button>
@@ -604,7 +753,7 @@
         <div class="hint" style="margin-block-end:0.7rem;">
           Exakt <strong>12,0 × 8,0 cm bei 300 DPI</strong> – bereit für Fotodrucker oder Druckereien.
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.55rem;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap:0.55rem;">
           <button type="button" class="btn btn-olive" id="btnDownloadBothPng">Beide Seiten PNG</button>
           <button type="button" class="btn" id="btnDownloadFrontPng">Nur Vorderseite PNG</button>
           <button type="button" class="btn" id="btnDownloadBackPng">Nur Rückseite PNG</button>
@@ -662,7 +811,7 @@
       <div class="update-panel">
         <div class="update-panel-head">
           <span class="section-title">App-Update &amp; Safari-Cache</span>
-          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.6.0</span>
+          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.7.0</span>
         </div>
         <div class="update-panel-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdateDialog" hidden>Jetzt aktualisieren</button>
@@ -685,6 +834,6 @@
   <!-- STATUS TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=1.6.0"></script>
+  <script type="module" src="js/app.js?v=1.7.0"></script>
 </body>
 </html>

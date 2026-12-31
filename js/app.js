@@ -15,9 +15,10 @@ import { captureScaleBase } from './scaler.js';
 import { computeCardScale, renderPreview } from './card-renderer.js';
 import { downloadPng } from './canvas-export.js';
 import {
-  renderPrintDialogOptions, renderDuplexDiagram,
+  renderPrintDialogOptions, renderDuplexDiagram, renderCalibrationSummary,
   executePrint, initBeforePrintFallback
 } from './print.js';
+import { initPrinterWizard } from './printer-wizard.js';
 import { buildBookmarkletCode } from './bookmarklet.js';
 import { RELEASE_NOTES, renderReleaseNotes } from './releases.js';
 import { cleanRefreshParamOnBoot, checkForUpdates, initUpdater } from './updater.js';
@@ -360,15 +361,22 @@ function wireEvents() {
     showToast(`«${state.recipe.title}» übernommen!`);
   });
 
-  // Print dialog with per-slot recipe selection & live duplex preview
+  // Print dialog with per-slot recipe selection, live duplex preview & calibration wizard
+  initPrinterWizard();
   $('btnOpenPrint').addEventListener('click', () => {
+    renderCalibrationSummary();
     renderPrintDialogOptions();
     $('printDialog').showModal();
   });
   document.querySelectorAll('input[name="printMode"]').forEach((radio) => {
     radio.addEventListener('change', renderPrintDialogOptions);
   });
-  $('duplexFlipSelect').addEventListener('change', renderDuplexDiagram);
+  $('duplexFlipSelect').addEventListener('change', (e) => {
+    state.settings.printerCalibration.flip = e.target.value;
+    saveStorage();
+    renderCalibrationSummary();
+    renderDuplexDiagram();
+  });
   $('btnFillAllCurrent').addEventListener('click', () => {
     state.printSlots = ['current', 'current', 'current', 'current'];
     renderPrintDialogOptions();
