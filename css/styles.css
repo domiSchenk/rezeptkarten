@@ -1549,6 +1549,20 @@ dialog .checkbox-row span {
   inline-size: 68px;
 }
 
+.wizard-measure-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-inline-size: 0;
+}
+
+.wizard-measure-input {
+  flex: 1;
+  min-inline-size: 72px;
+  padding: 0.42rem 0.58rem;
+}
+
 .wizard-preview-box {
   background: #ffffff;
   border: 1px solid var(--border-soft);

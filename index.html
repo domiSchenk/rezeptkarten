@@ -9,25 +9,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1.7.0">
-  <link rel="stylesheet" href="css/card.css?v=1.7.0">
-  <link rel="stylesheet" href="css/print.css?v=1.7.0">
+  <link rel="stylesheet" href="css/styles.css?v=1.7.1">
+  <link rel="stylesheet" href="css/card.css?v=1.7.1">
+  <link rel="stylesheet" href="css/print.css?v=1.7.1">
   <style id="dynamicPageStyle"></style>
   <script type="importmap">
     {
       "imports": {
-        "./js/state.js": "./js/state.js?v=1.7.0",
-        "./js/parser.js": "./js/parser.js?v=1.7.0",
-        "./js/markdown.js": "./js/markdown.js?v=1.7.0",
-        "./js/scaler.js": "./js/scaler.js?v=1.7.0",
-        "./js/card-renderer.js": "./js/card-renderer.js?v=1.7.0",
-        "./js/canvas-export.js": "./js/canvas-export.js?v=1.7.0",
-        "./js/print.js": "./js/print.js?v=1.7.0",
-        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.7.0",
-        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.7.0",
-        "./js/releases.js": "./js/releases.js?v=1.7.0",
-        "./js/editor.js": "./js/editor.js?v=1.7.0",
-        "./js/updater.js": "./js/updater.js?v=1.7.0"
+        "./js/state.js": "./js/state.js?v=1.7.1",
+        "./js/parser.js": "./js/parser.js?v=1.7.1",
+        "./js/markdown.js": "./js/markdown.js?v=1.7.1",
+        "./js/scaler.js": "./js/scaler.js?v=1.7.1",
+        "./js/card-renderer.js": "./js/card-renderer.js?v=1.7.1",
+        "./js/canvas-export.js": "./js/canvas-export.js?v=1.7.1",
+        "./js/print.js": "./js/print.js?v=1.7.1",
+        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.7.1",
+        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.7.1",
+        "./js/releases.js": "./js/releases.js?v=1.7.1",
+        "./js/editor.js": "./js/editor.js?v=1.7.1",
+        "./js/updater.js": "./js/updater.js?v=1.7.1"
       }
     }
   </script>
@@ -39,7 +39,7 @@
       <div style="min-inline-size:0;">
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.7.0</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.7.1</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -696,6 +696,31 @@
             <div class="hint" id="wizPreviewMeta" style="text-align:center;">Versatz Rückseite: X 0 mm · Y 0 mm</div>
           </div>
         </div>
+
+        <div class="wizard-card">
+          <h2 class="section-title">D · Kartengrösse korrigieren (optional · Soll: 120 × 80 mm)</h2>
+          <div class="hint">Falls dein Drucker die Karten trotz 100 % zu klein oder zu gross druckt, miss die gedruckte Breite einer Karte (Soll: <strong>120 mm</strong>) und berechne den Faktor automatisch:</div>
+          <div class="wizard-offset-grid">
+            <div class="field">
+              <label for="wizScalePct">Skalierung (%)</label>
+              <div class="qty-stepper" role="group" aria-label="Skalierung in Prozent anpassen">
+                <button type="button" class="qty-step-btn" id="btnWizScaleMinus" aria-label="Skalierung um 0.5 Prozent verringern">−</button>
+                <input type="text" id="wizScalePct" class="qty-step-input wizard-mm-input" inputmode="decimal" value="100" aria-label="Skalierung in Prozent">
+                <button type="button" class="qty-step-btn" id="btnWizScalePlus" aria-label="Skalierung um 0.5 Prozent erhöhen">+</button>
+              </div>
+              <span class="hint">Standard: 100 % (Bereich: 85–120 %)</span>
+            </div>
+
+            <div class="field">
+              <label for="wizMeasuredWidth">Gemessene Kartenbreite (mm)</label>
+              <div class="wizard-measure-row">
+                <input type="text" id="wizMeasuredWidth" class="input wizard-measure-input" inputmode="decimal" placeholder="z. B. 110" aria-label="Gemessene Kartenbreite in mm">
+                <button type="button" class="btn btn-sm" id="btnWizCalcScale">Berechnen</button>
+              </div>
+              <span class="hint">Rechnet automatisch auf exakt 120 × 80 mm um</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- STEP 3 -->
@@ -707,6 +732,7 @@
             <div><dt>Rückseiten-Drehung</dt><dd id="wizSummaryRotate">Normal (0°)</dd></div>
             <div><dt>Lange Kante (X)</dt><dd id="wizSummaryX">0 mm</dd></div>
             <div><dt>Kurze Kante (Y)</dt><dd id="wizSummaryY">0 mm</dd></div>
+            <div><dt>Grössen-Skalierung</dt><dd id="wizSummaryScale">100 %</dd></div>
           </dl>
           <div class="hint">Diese Werte werden in deinem Browser gespeichert und ab sofort automatisch für alle 4-Karten-Duplexdrucke angewendet.</div>
         </div>
@@ -811,7 +837,7 @@
       <div class="update-panel">
         <div class="update-panel-head">
           <span class="section-title">App-Update &amp; Safari-Cache</span>
-          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.7.0</span>
+          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.7.1</span>
         </div>
         <div class="update-panel-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdateDialog" hidden>Jetzt aktualisieren</button>
@@ -834,6 +860,6 @@
   <!-- STATUS TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=1.7.0"></script>
+  <script type="module" src="js/app.js?v=1.7.1"></script>
 </body>
 </html>

@@ -114,7 +114,8 @@ export function createDefaultPrinterCalibration() {
     flip: 'short',
     rotateBack180: false,
     offsetX: 0,
-    offsetY: 0
+    offsetY: 0,
+    scale: 100
   };
 }
 

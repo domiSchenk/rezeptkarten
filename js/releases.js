@@ -3,6 +3,16 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.7.1',
+    kind: 'Patch',
+    title: 'iOS Safari Druckfix (exakt 2 Seiten & 120 × 80 mm Grösse)',
+    changes: [
+      'Behoben, dass iOS Safari / AirPrint im Querformat 2 leere Zusatzseiten (Seite 2 & 4) erzeugt und die Karten durch die starre 297-mm-Box auf ca. 91.6 % (110 × 73 mm) verkleinert hat.',
+      'Druckbögen passen sich jetzt an die iOS-Druckränder an (`width: 100%`, `180 mm` Höhe im Querformat / `268 mm` im Hochformat), sodass die Karten bei 100 % wieder exakt `120 × 80 mm` gross gedruckt werden.',
+      'Neuer optionaler Punkt «D · Kartengrösse korrigieren» im Drucker-Assistenten: gemessene Kartenbreite (mm) eingeben → automatische Skalierung (%) für beide Seiten.'
+    ]
+  },
+  {
     version: 'v1.7.0',
     kind: 'Minor',
     title: 'Drucker-Assistent (180°-Drehung & mm-Versatz) + Mobile Modale',

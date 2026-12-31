@@ -17,7 +17,8 @@ export function getPrinterCalibration() {
     flip,
     rotateBack180: Boolean(cur.rotateBack180),
     offsetX: clampOffset(cur.offsetX, -20, 20),
-    offsetY: clampOffset(cur.offsetY, -15, 15)
+    offsetY: clampOffset(cur.offsetY, -15, 15),
+    scale: clampScale(cur.scale)
   };
 }
 
@@ -26,6 +27,18 @@ export function clampOffset(val, min, max) {
   if (!Number.isFinite(n)) return 0;
   const clamped = Math.max(min, Math.min(max, n));
   return Math.round(clamped * 2) / 2; // 0.5 mm precision
+}
+
+export function clampScale(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n <= 0) return 100;
+  const clamped = Math.max(85, Math.min(120, n));
+  return Math.round(clamped * 10) / 10; // 0.1 % precision
+}
+
+export function formatScalePct(val) {
+  const n = clampScale(val);
+  return `${Number.isInteger(n) ? n : n.toFixed(1)} %`;
 }
 
 export function formatSignedMm(val) {
@@ -40,11 +53,13 @@ export function formatSignedMm(val) {
 export function formatCalibrationSummary(cal = getPrinterCalibration()) {
   const flipTxt = FLIP_LABELS[cal.flip] || cal.flip;
   const rotTxt = cal.rotateBack180 ? '180° gedreht' : '0°';
-  const isDefault = cal.flip === 'short' && !cal.rotateBack180 && cal.offsetX === 0 && cal.offsetY === 0;
+  const scale = clampScale(cal.scale);
+  const isDefault = cal.flip === 'short' && !cal.rotateBack180 && cal.offsetX === 0 && cal.offsetY === 0 && scale === 100;
   if (isDefault) {
-    return 'Standard (Kurze Kante · 0° · 0 mm Versatz)';
+    return 'Standard (Kurze Kante · 0° · 0 mm · 100 %)';
   }
-  return `${flipTxt} · ${rotTxt} · X ${formatSignedMm(cal.offsetX)} · Y ${formatSignedMm(cal.offsetY)}`;
+  const scalePart = scale !== 100 ? ` · ${formatScalePct(scale)}` : '';
+  return `${flipTxt} · ${rotTxt} · X ${formatSignedMm(cal.offsetX)} · Y ${formatSignedMm(cal.offsetY)}${scalePart}`;
 }
 
 export function renderCalibrationSummary() {
@@ -363,7 +378,7 @@ export function wrapPrintCell(cardEl, withCropMarks, rotate180 = false) {
   return cell;
 }
 
-function createLandscapeSheet(cardElements, { withCrop = true, offsetX = 0, offsetY = 0, rotate180 = false, axisGuides = false, calSummary = '' } = {}) {
+function createLandscapeSheet(cardElements, { withCrop = true, offsetX = 0, offsetY = 0, scale = 100, rotate180 = false, axisGuides = false, calSummary = '' } = {}) {
   const sheet = document.createElement('div');
   sheet.className = 'print-sheet-a4-landscape';
 
@@ -372,6 +387,10 @@ function createLandscapeSheet(cardElements, { withCrop = true, offsetX = 0, offs
   if (offsetX || offsetY) {
     grid.style.setProperty('--duplex-offset-x', `${offsetX}mm`);
     grid.style.setProperty('--duplex-offset-y', `${offsetY}mm`);
+  }
+  const scaleFactor = clampScale(scale) / 100;
+  if (Math.abs(scaleFactor - 1) > 0.0005) {
+    grid.style.setProperty('--duplex-scale', scaleFactor.toFixed(4));
   }
 
   cardElements.forEach((cardEl) => {
@@ -403,7 +422,7 @@ export function buildDuplexTestPrintDom(cal = getPrinterCalibration(), withCrop 
   const printArea = $('printArea');
   const pageStyle = $('dynamicPageStyle');
   printArea.innerHTML = '';
-  pageStyle.textContent = '@media print { @page { size: A4 landscape; margin: 0; } }';
+  pageStyle.textContent = '@media print { @page { size: A4 landscape; margin: 14mm 8mm; } }';
 
   const flipLabel = FLIP_LABELS[cal.flip] || cal.flip;
   const rotLabel = cal.rotateBack180 ? ' · 180°' : '';
@@ -412,9 +431,9 @@ export function buildDuplexTestPrintDom(cal = getPrinterCalibration(), withCrop 
   const frontCards = [1, 2, 3, 4].map((num) =>
     createTestPrintCard(num, `VORDERSEITE · KARTE ${num}`, '120 × 80 mm · Testdruck (Umrisse)')
   );
-  const frontSheet = createLandscapeSheet(frontCards, { withCrop });
+  const frontSheet = createLandscapeSheet(frontCards, { withCrop, scale: cal.scale });
 
-  // Exact mirrored back page order + saved rotation & X/Y offset calibration
+  // Exact mirrored back page order + saved rotation, scale & X/Y offset calibration
   const backOrder = getBackSlotOrder('a4-duplex', cal.flip);
   const backCards = backOrder.map((idx) => {
     const num = idx + 1;
@@ -424,6 +443,7 @@ export function buildDuplexTestPrintDom(cal = getPrinterCalibration(), withCrop 
     withCrop,
     offsetX: cal.offsetX,
     offsetY: cal.offsetY,
+    scale: cal.scale,
     rotate180: cal.rotateBack180,
     axisGuides: true,
     calSummary: `Korrektur: ${formatCalibrationSummary(cal)}`
@@ -457,7 +477,7 @@ export function executePrint() {
 
     printArea.append(p1, p2);
   } else if (mode === 'a4-portrait') {
-    pageStyle.textContent = '@media print { @page { size: A4 portrait; margin: 0; } }';
+    pageStyle.textContent = '@media print { @page { size: A4 portrait; margin: 13mm 8mm; } }';
     const pair = createPrintCardPair(state.recipe);
     const sheet = document.createElement('div');
     sheet.className = 'print-sheet-a4-portrait';
@@ -465,7 +485,7 @@ export function executePrint() {
     sheet.appendChild(wrapPrintCell(pair.back, withCrop));
     printArea.appendChild(sheet);
   } else if (mode === 'a4-portrait-duplex') {
-    pageStyle.textContent = '@media print { @page { size: A4 portrait; margin: 0; } }';
+    pageStyle.textContent = '@media print { @page { size: A4 portrait; margin: 13mm 8mm; } }';
     const slots = [0, 1, 2].map((i) => resolvePrintSlotRecipe(state.printSlots[i]));
     const pairs = slots.map((rec) => (rec ? createPrintCardPair(rec) : null));
 
@@ -479,7 +499,7 @@ export function executePrint() {
 
     printArea.append(frontSheet, backSheet);
   } else if (mode === 'a4-duplex') {
-    pageStyle.textContent = '@media print { @page { size: A4 landscape; margin: 0; } }';
+    pageStyle.textContent = '@media print { @page { size: A4 landscape; margin: 14mm 8mm; } }';
     const flip = $('duplexFlipSelect').value;
     const cal = { ...getPrinterCalibration(), flip };
     state.settings.printerCalibration.flip = flip;
@@ -490,7 +510,7 @@ export function executePrint() {
 
     const frontSheet = createLandscapeSheet(
       pairs.map((p) => (p ? p.front : null)),
-      { withCrop }
+      { withCrop, scale: cal.scale }
     );
 
     const backOrder = getBackSlotOrder('a4-duplex', cal.flip);
@@ -500,6 +520,7 @@ export function executePrint() {
         withCrop,
         offsetX: cal.offsetX,
         offsetY: cal.offsetY,
+        scale: cal.scale,
         rotate180: cal.rotateBack180
       }
     );

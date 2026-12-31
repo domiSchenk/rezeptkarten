@@ -4,6 +4,8 @@ import {
   FLIP_LABELS,
   getPrinterCalibration,
   clampOffset,
+  clampScale,
+  formatScalePct,
   formatSignedMm,
   formatCalibrationSummary,
   getBackSlotOrder,
@@ -23,9 +25,20 @@ function parseOffsetInput(raw, min, max) {
   return clampOffset(parseFloat(normalized), min, max);
 }
 
+function parseScaleInput(raw) {
+  const normalized = String(raw ?? '').trim().replace(',', '.').replace('%', '');
+  if (!normalized) return 100;
+  return clampScale(parseFloat(normalized));
+}
+
 function formatOffsetInput(val) {
   const n = Number(val) || 0;
   if (Math.abs(n) < 0.05) return '0';
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+function formatScaleInput(val) {
+  const n = clampScale(val);
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
 
@@ -34,7 +47,8 @@ function applyDraftToState(notify = false) {
     flip: draft.flip,
     rotateBack180: Boolean(draft.rotateBack180),
     offsetX: clampOffset(draft.offsetX, -20, 20),
-    offsetY: clampOffset(draft.offsetY, -15, 15)
+    offsetY: clampOffset(draft.offsetY, -15, 15),
+    scale: clampScale(draft.scale)
   };
   saveStorage();
   renderCalibrationSummary();
@@ -83,7 +97,8 @@ function renderAlignmentPreview() {
   }
 
   if (previewMeta) {
-    previewMeta.textContent = `Versatz Rückseite: X ${formatSignedMm(draft.offsetX)} · Y ${formatSignedMm(draft.offsetY)}`;
+    const scaleSuffix = clampScale(draft.scale) !== 100 ? ` · Skalierung ${formatScalePct(draft.scale)}` : '';
+    previewMeta.textContent = `Versatz Rückseite: X ${formatSignedMm(draft.offsetX)} · Y ${formatSignedMm(draft.offsetY)}${scaleSuffix}`;
   }
 }
 
@@ -104,6 +119,10 @@ function syncWizardInputsFromDraft() {
   const inputY = $('wizOffsetY');
   if (inputY && document.activeElement !== inputY) {
     inputY.value = formatOffsetInput(draft.offsetY);
+  }
+  const inputScale = $('wizScalePct');
+  if (inputScale && document.activeElement !== inputScale) {
+    inputScale.value = formatScaleInput(draft.scale);
   }
 
   document.querySelectorAll('[data-wiz-behind1]').forEach((btn) => {
@@ -126,10 +145,12 @@ function syncWizardInputsFromDraft() {
   const sumRot = $('wizSummaryRotate');
   const sumX = $('wizSummaryX');
   const sumY = $('wizSummaryY');
+  const sumScale = $('wizSummaryScale');
   if (sumFlip) sumFlip.textContent = FLIP_LABELS[draft.flip] || draft.flip;
   if (sumRot) sumRot.textContent = draft.rotateBack180 ? 'Um 180° gedreht' : 'Normal (0°)';
   if (sumX) sumX.textContent = `${formatSignedMm(draft.offsetX)} (lange Kante)`;
   if (sumY) sumY.textContent = `${formatSignedMm(draft.offsetY)} (kurze Kante)`;
+  if (sumScale) sumScale.textContent = formatScalePct(draft.scale);
 
   renderAlignmentPreview();
 }
@@ -139,6 +160,8 @@ export function openPrinterWizard() {
   printedCal = { ...draft };
   observedBehind1 = null;
   currentStep = 1;
+  const measuredEl = $('wizMeasuredWidth');
+  if (measuredEl) measuredEl.value = '';
   updateWizardStepUi();
   $('printerWizardDialog')?.showModal();
 }
@@ -220,6 +243,39 @@ export function initPrinterWizard() {
   wireOffsetStepper('offsetX', 'wizOffsetX', 'btnWizXMinus', 'btnWizXPlus', -20, 20);
   wireOffsetStepper('offsetY', 'wizOffsetY', 'btnWizYMinus', 'btnWizYPlus', -15, 15);
 
+  // Step 2D: Optional scale correction (%) + measured width calculator (target: 120 mm)
+  const scaleInput = $('wizScalePct');
+  const stepScale = (delta) => {
+    draft.scale = clampScale((draft.scale || 100) + delta);
+    if (scaleInput) scaleInput.value = formatScaleInput(draft.scale);
+    syncWizardInputsFromDraft();
+  };
+  $('btnWizScaleMinus')?.addEventListener('click', () => stepScale(-0.5));
+  $('btnWizScalePlus')?.addEventListener('click', () => stepScale(0.5));
+  scaleInput?.addEventListener('input', (e) => {
+    draft.scale = parseScaleInput(e.target.value);
+    renderAlignmentPreview();
+  });
+  scaleInput?.addEventListener('blur', (e) => {
+    draft.scale = parseScaleInput(e.target.value);
+    e.target.value = formatScaleInput(draft.scale);
+    syncWizardInputsFromDraft();
+  });
+
+  $('btnWizCalcScale')?.addEventListener('click', () => {
+    const raw = String($('wizMeasuredWidth')?.value || '').trim().replace(',', '.');
+    const measured = parseFloat(raw);
+    if (!Number.isFinite(measured) || measured < 80 || measured > 160) {
+      showToast('Bitte gemessene Breite in mm eingeben (z. B. 110)');
+      return;
+    }
+    const baseScale = clampScale(printedCal.scale || 100);
+    draft.scale = clampScale(baseScale * (120 / measured));
+    if (scaleInput) scaleInput.value = formatScaleInput(draft.scale);
+    syncWizardInputsFromDraft();
+    showToast(`Skalierung auf ${formatScalePct(draft.scale)} berechnet`);
+  });
+
   // Step 3: Verification test print
   $('btnWizVerifyPrint')?.addEventListener('click', () => {
     applyDraftToState(false);
@@ -233,6 +289,8 @@ export function initPrinterWizard() {
     draft = createDefaultPrinterCalibration();
     printedCal = { ...draft };
     observedBehind1 = null;
+    const measuredEl = $('wizMeasuredWidth');
+    if (measuredEl) measuredEl.value = '';
     syncWizardInputsFromDraft();
     showToast('Kalibrierung auf Standard zurückgesetzt');
   });

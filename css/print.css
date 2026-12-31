@@ -30,7 +30,13 @@
     display: none !important;
   }
 
+  html,
   body {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    min-block-size: 0 !important;
+    display: block !important;
     background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -38,6 +44,9 @@
 
   #printArea {
     display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
   }
 
   .print-page-card {
@@ -45,12 +54,14 @@
     height: 80mm;
     page-break-after: always;
     break-after: page;
+    break-inside: avoid;
+    page-break-inside: avoid;
     overflow: hidden;
   }
 
   .print-page-card:last-child {
-    page-break-after: auto;
-    break-after: auto;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
   .print-page-card .recipe-card,
@@ -74,22 +85,26 @@
     height: 80mm;
   }
 
+  /* Fits cleanly inside A4 landscape even with iOS Safari / AirPrint hardware margins (up to 0.5 in / 15mm) */
   .print-sheet-a4-landscape {
     position: relative;
-    width: 297mm;
-    height: 210mm;
+    width: 100%;
+    height: 180mm;
+    box-sizing: border-box;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     page-break-after: always;
     break-after: page;
+    break-inside: avoid;
+    page-break-inside: avoid;
     background: #ffffff;
   }
 
   .print-sheet-a4-landscape:last-child {
-    page-break-after: auto;
-    break-after: auto;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
   .print-sheet-a4-landscape-grid {
@@ -98,7 +113,8 @@
     grid-template-rows: 80mm 80mm;
     column-gap: 8mm;
     row-gap: 8mm;
-    transform: translate(var(--duplex-offset-x, 0mm), var(--duplex-offset-y, 0mm));
+    transform: translate(var(--duplex-offset-x, 0mm), var(--duplex-offset-y, 0mm)) scale(var(--duplex-scale, 1));
+    transform-origin: center center;
   }
 
   .print-sheet-cell .is-rotated-180 {
@@ -106,11 +122,11 @@
     transform-origin: center center;
   }
 
-  /* Ultra-light edge axis guides on test-print back sheet to read X/Y correction direction directly on paper */
+  /* Ultra-light edge axis guides on test-print back sheet (placed clear of crop marks within 182mm box) */
   .test-axis-guide {
     position: absolute;
     font-family: Inter, system-ui, -apple-system, sans-serif;
-    font-size: 6.8pt;
+    font-size: 6.4pt;
     font-weight: 600;
     color: #444444;
     letter-spacing: 0.03em;
@@ -118,60 +134,68 @@
     white-space: nowrap;
   }
   .test-axis-top {
-    top: 5.5mm;
-    left: 50%;
+    top: 1mm;
+    left: 26%;
     transform: translateX(-50%);
   }
   .test-axis-bottom {
-    bottom: 5.5mm;
-    left: 50%;
+    bottom: 1mm;
+    left: 26%;
     transform: translateX(-50%);
   }
   .test-axis-left {
-    left: 5.5mm;
-    top: 50%;
+    left: 1mm;
+    top: 26%;
     transform: translateY(-50%);
   }
   .test-axis-right {
-    right: 5.5mm;
-    top: 50%;
+    right: 1mm;
+    top: 26%;
     transform: translateY(-50%);
   }
   .test-sheet-meta-left {
     position: absolute;
-    bottom: 5.5mm;
-    left: 24.5mm;
+    top: 1mm;
+    left: 74%;
+    transform: translateX(-50%);
     font-family: Inter, system-ui, -apple-system, sans-serif;
-    font-size: 6pt;
+    font-size: 5.8pt;
     color: #666666;
     pointer-events: none;
     white-space: nowrap;
   }
   .test-sheet-cal-footer {
     position: absolute;
-    bottom: 5.5mm;
-    right: 24.5mm;
+    bottom: 1mm;
+    left: 74%;
+    transform: translateX(-50%);
     font-family: Inter, system-ui, -apple-system, sans-serif;
-    font-size: 6pt;
+    font-size: 5.8pt;
     color: #666666;
     pointer-events: none;
     white-space: nowrap;
   }
 
   .print-sheet-a4-portrait {
-    width: 210mm;
-    height: 297mm;
+    width: 100%;
+    height: 268mm;
+    box-sizing: border-box;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 14mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
     background: #ffffff;
   }
 
   .print-sheet-a4-portrait-duplex {
-    width: 210mm;
-    height: 297mm;
+    width: 100%;
+    height: 268mm;
+    box-sizing: border-box;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -179,12 +203,14 @@
     gap: 8mm;
     page-break-after: always;
     break-after: page;
+    break-inside: avoid;
+    page-break-inside: avoid;
     background: #ffffff;
   }
 
   .print-sheet-a4-portrait-duplex:last-child {
-    page-break-after: auto;
-    break-after: auto;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
   .print-sheet-cell {
