@@ -9,25 +9,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1.7.1">
-  <link rel="stylesheet" href="css/card.css?v=1.7.1">
-  <link rel="stylesheet" href="css/print.css?v=1.7.1">
+  <link rel="stylesheet" href="css/styles.css?v=1.8.0">
+  <link rel="stylesheet" href="css/card.css?v=1.8.0">
+  <link rel="stylesheet" href="css/print.css?v=1.8.0">
   <style id="dynamicPageStyle"></style>
   <script type="importmap">
     {
       "imports": {
-        "./js/state.js": "./js/state.js?v=1.7.1",
-        "./js/parser.js": "./js/parser.js?v=1.7.1",
-        "./js/markdown.js": "./js/markdown.js?v=1.7.1",
-        "./js/scaler.js": "./js/scaler.js?v=1.7.1",
-        "./js/card-renderer.js": "./js/card-renderer.js?v=1.7.1",
-        "./js/canvas-export.js": "./js/canvas-export.js?v=1.7.1",
-        "./js/print.js": "./js/print.js?v=1.7.1",
-        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.7.1",
-        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.7.1",
-        "./js/releases.js": "./js/releases.js?v=1.7.1",
-        "./js/editor.js": "./js/editor.js?v=1.7.1",
-        "./js/updater.js": "./js/updater.js?v=1.7.1"
+        "./js/state.js": "./js/state.js?v=1.8.0",
+        "./js/parser.js": "./js/parser.js?v=1.8.0",
+        "./js/markdown.js": "./js/markdown.js?v=1.8.0",
+        "./js/scaler.js": "./js/scaler.js?v=1.8.0",
+        "./js/card-renderer.js": "./js/card-renderer.js?v=1.8.0",
+        "./js/canvas-export.js": "./js/canvas-export.js?v=1.8.0",
+        "./js/print.js": "./js/print.js?v=1.8.0",
+        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.8.0",
+        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.8.0",
+        "./js/releases.js": "./js/releases.js?v=1.8.0",
+        "./js/editor.js": "./js/editor.js?v=1.8.0",
+        "./js/updater.js": "./js/updater.js?v=1.8.0",
+        "./js/cook-mode.js": "./js/cook-mode.js?v=1.8.0",
+        "./js/shopping-list.js": "./js/shopping-list.js?v=1.8.0"
       }
     }
   </script>
@@ -39,7 +41,7 @@
       <div style="min-inline-size:0;">
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.7.1</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.8.0</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -84,6 +86,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         Speichern
       </button>
+      <button type="button" class="btn" id="btnOpenShopping">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Einkaufsliste
+        <span class="nav-count-badge" id="shoppingCountBadge" hidden>0</span>
+      </button>
       <button type="button" class="btn" id="btnOpenExport">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Export (.md / PNG)
@@ -112,10 +119,16 @@
     <!-- LEFT: LIVE PREVIEW STAGE -->
     <section class="stage" aria-label="Live-Vorschau der Rezeptkarte">
       <div class="stage-toolbar">
-        <div class="segmented" role="group" aria-label="Kartenansicht wählen">
-          <button type="button" data-view="both" aria-pressed="true">Beide Seiten</button>
-          <button type="button" data-view="front" aria-pressed="false">Vorderseite</button>
-          <button type="button" data-view="back" aria-pressed="false">Rückseite</button>
+        <div class="stage-toolbar-left">
+          <div class="segmented" role="group" aria-label="Kartenansicht wählen">
+            <button type="button" data-view="both" aria-pressed="true">Beide Seiten</button>
+            <button type="button" data-view="front" aria-pressed="false">Vorderseite</button>
+            <button type="button" data-view="back" aria-pressed="false">Rückseite</button>
+          </div>
+          <button type="button" class="btn btn-olive btn-sm" id="btnOpenCookMode" title="Interaktiver Kochmodus mit Timern &amp; Display-Wachhaltefunktion">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
+            Kochmodus
+          </button>
         </div>
         <div class="stage-meta">
           <span class="chip">120 × 80 mm (3:2)</span>
@@ -370,6 +383,11 @@
 
         <!-- TAB 3: REPO & LOCAL COLLECTION -->
         <div class="tab-panel" id="panelCollection" role="tabpanel" aria-labelledby="tabBtnCollection" hidden>
+          <div class="collection-search-wrap">
+            <label for="inputCollectionSearch" class="visually-hidden">Rezepte durchsuchen</label>
+            <input type="search" id="inputCollectionSearch" class="input" placeholder="Rezepte oder Zutaten durchsuchen…" autocomplete="off">
+          </div>
+
           <div class="form-section">
             <div class="section-head">
               <h2 class="section-title">Repo-Rezepte (<code>recipes/*.md</code>)</h2>
@@ -837,7 +855,7 @@
       <div class="update-panel">
         <div class="update-panel-head">
           <span class="section-title">App-Update &amp; Safari-Cache</span>
-          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.7.1</span>
+          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.8.0</span>
         </div>
         <div class="update-panel-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdateDialog" hidden>Jetzt aktualisieren</button>
@@ -853,6 +871,152 @@
     </div>
   </dialog>
 
+  <!-- ================= INTERACTIVE COOK MODE DIALOG ================= -->
+  <dialog id="cookDialog" class="dialog-wide dialog-cook" closedby="any" aria-labelledby="cookDialogTitle">
+    <div class="dialog-header cook-header">
+      <div class="cook-header-brand">
+        <img id="cookRecipeThumb" class="cook-thumb" alt="" hidden>
+        <div class="cook-header-titles">
+          <h1 id="cookDialogTitle">Rezept</h1>
+          <div class="cook-header-sub">
+            <span id="cookServingsLabel" class="cook-servings-badge"></span>
+            <span id="cookStepProgress" class="cook-step-summary"></span>
+          </div>
+        </div>
+      </div>
+      <div class="cook-header-tools">
+        <div class="cook-servings-scaler" id="cookServingsWrap" hidden>
+          <div class="mini-stepper" role="group" aria-label="Portionen im Kochmodus anpassen">
+            <button type="button" class="mini-step-btn" id="btnCookServingsMinus" aria-label="Anzahl verringern">−</button>
+            <span class="mini-step-val" id="cookServingsValue">4</span>
+            <button type="button" class="mini-step-btn" id="btnCookServingsPlus" aria-label="Anzahl erhöhen">+</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCookServingsReset" hidden>Original</button>
+        </div>
+        <button type="button" class="btn btn-sm cook-wake-btn" id="btnCookWakeLock" aria-pressed="true" title="Verhindert, dass sich der Bildschirm beim Kochen abschaltet" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <span class="wake-label">Display wach</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-dialog="cookDialog" aria-label="Kochmodus schliessen">✕</button>
+      </div>
+    </div>
+
+    <!-- ACTIVE TIMERS BAR -->
+    <div class="cook-timers-bar" id="cookTimersBar" hidden>
+      <div class="cook-timers-list" id="cookTimersList" role="region" aria-label="Aktive Küchentimer"></div>
+    </div>
+
+    <div class="dialog-body cook-body">
+      <div class="cook-layout">
+        <!-- LEFT: CHECKABLE INGREDIENTS -->
+        <section class="cook-col cook-col-ingredients" aria-label="Zutaten-Checkliste">
+          <div class="cook-col-head">
+            <h2 class="cook-col-title">Zutaten</h2>
+            <div class="cook-col-meta">
+              <span class="cook-progress-pill" id="cookIngProgress">0 / 0 bereit</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnCookClearIng" hidden>Zurücksetzen</button>
+            </div>
+          </div>
+          <div class="cook-ing-list" id="cookIngredientsList"></div>
+
+          <!-- QUICK AD-HOC KITCHEN TIMER -->
+          <div class="cook-quick-timer-box">
+            <div class="cook-quick-timer-head">Schnell-Timer</div>
+            <div class="cook-quick-timer-presets">
+              <button type="button" class="btn btn-sm" data-quick-timer="3">3 Min.</button>
+              <button type="button" class="btn btn-sm" data-quick-timer="5">5 Min.</button>
+              <button type="button" class="btn btn-sm" data-quick-timer="10">10 Min.</button>
+              <button type="button" class="btn btn-sm" data-quick-timer="15">15 Min.</button>
+            </div>
+            <div class="cook-custom-timer-row">
+              <label for="inputCustomTimerMin" class="visually-hidden">Eigener Timer in Minuten</label>
+              <input type="text" id="inputCustomTimerMin" class="input" inputmode="decimal" placeholder="Minuten (z. B. 8)" maxlength="6">
+              <button type="button" class="btn btn-olive btn-sm" id="btnStartCustomTimer">Starten</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: STEP-BY-STEP GUIDE WITH AUTO TIMERS -->
+        <section class="cook-col cook-col-steps" aria-label="Zubereitung Schritt für Schritt">
+          <div class="cook-col-head">
+            <h2 class="cook-col-title">Zubereitung</h2>
+            <div class="cook-step-nav">
+              <button type="button" class="btn btn-sm" id="btnCookPrevStep">← Zurück</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnCookNextStep" autofocus>Weiter →</button>
+            </div>
+          </div>
+          <div class="cook-steps-list" id="cookStepsList"></div>
+          <div class="cook-tip-box" id="cookTipBox" hidden>
+            <span class="cook-tip-badge">Tipp</span>
+            <span id="cookTipText"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="dialog-footer cook-footer">
+      <button type="button" class="btn" id="btnCookToShopping">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Auf Einkaufsliste
+      </button>
+      <button type="button" class="btn btn-primary" data-close-dialog="cookDialog">Kochmodus beenden</button>
+    </div>
+  </dialog>
+
+  <!-- ================= SMART MULTI-RECIPE SHOPPING LIST DIALOG ================= -->
+  <dialog id="shoppingDialog" class="dialog-wide dialog-shopping" closedby="any" aria-labelledby="shoppingDialogTitle">
+    <div class="dialog-header">
+      <div>
+        <h1 id="shoppingDialogTitle">Einkaufsliste</h1>
+        <div class="hint" id="shoppingSummary" style="margin-block-start:0.15rem;">Liste ist leer</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-dialog="shoppingDialog" aria-label="Einkaufsliste schliessen">✕</button>
+    </div>
+
+    <div class="shopping-progress-bar" aria-hidden="true">
+      <div class="shopping-progress-fill" id="shoppingProgressFill"></div>
+    </div>
+
+    <div class="dialog-body shopping-body">
+      <div class="shopping-controls-panel">
+        <div class="shopping-add-row">
+          <label for="selectShoppingAddRecipe" class="visually-hidden">Rezept zur Einkaufsliste hinzufügen</label>
+          <select id="selectShoppingAddRecipe" class="input"></select>
+          <button type="button" class="btn btn-primary btn-sm" id="btnShoppingAddSelected" autofocus>+ Rezept hinzufügen</button>
+        </div>
+
+        <div class="shopping-recipes-strip" id="shoppingRecipeChips"></div>
+
+        <div class="shopping-custom-row">
+          <label for="inputShoppingCustomItem" class="visually-hidden">Eigenen Eintrag hinzufügen</label>
+          <input type="text" id="inputShoppingCustomItem" class="input" placeholder="Eigenen Artikel hinzufügen (z. B. Apfelmus, Brot, Haushaltspapier)…" maxlength="80">
+          <button type="button" class="btn btn-sm" id="btnShoppingAddCustom">+ Artikel</button>
+        </div>
+
+        <div class="shopping-toggles-row">
+          <label class="checkbox-row" for="chkShoppingGroupCat">
+            <input type="checkbox" id="chkShoppingGroupCat" checked>
+            <span>Nach Supermarkt-Abteilung gruppieren</span>
+          </label>
+          <label class="checkbox-row" for="chkShoppingHideChecked">
+            <input type="checkbox" id="chkShoppingHideChecked">
+            <span>Erledigte ausblenden</span>
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnUncheckShoppingList" hidden>Häkchen zurücksetzen</button>
+        </div>
+      </div>
+
+      <div class="shopping-items-container" id="shoppingItemsList"></div>
+    </div>
+
+    <div class="dialog-footer shopping-footer">
+      <button type="button" class="btn btn-danger btn-sm" id="btnClearShoppingList" style="margin-inline-end:auto;">Liste leeren</button>
+      <button type="button" class="btn btn-olive" id="btnShareShoppingList" hidden>Teilen…</button>
+      <button type="button" class="btn btn-primary" id="btnCopyShoppingList">Liste kopieren</button>
+      <button type="button" class="btn" data-close-dialog="shoppingDialog">Schliessen</button>
+    </div>
+  </dialog>
+
   <!-- PRINT CONTAINER (HIDDEN ON SCREEN) -->
   <div id="printArea" aria-hidden="true"></div>
   <div id="printMeasureHost" aria-hidden="true"></div>
@@ -860,6 +1024,6 @@
   <!-- STATUS TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=1.7.1"></script>
+  <script type="module" src="js/app.js?v=1.8.0"></script>
 </body>
 </html>

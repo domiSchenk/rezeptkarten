@@ -24,9 +24,11 @@ import { RELEASE_NOTES, renderReleaseNotes } from './releases.js';
 import { cleanRefreshParamOnBoot, checkForUpdates, initUpdater } from './updater.js';
 import {
   syncFormFromRecipe, renderIngredientEditor, renderStepsEditor,
-  renderRepoRecipes, updateCollectionCountBadge, saveCurrentToCollection,
+  renderRepoRecipes, renderCollection, updateCollectionCountBadge, saveCurrentToCollection,
   wireServingsControls, wirePhotoInteractions
 } from './editor.js';
+import { initCookMode } from './cook-mode.js';
+import { initShoppingList, addRecipeToShoppingList } from './shopping-list.js';
 
 function initDialogFallbacks() {
   if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -101,6 +103,13 @@ function wireEvents() {
   wireServingsControls();
   wirePhotoInteractions();
   initBeforePrintFallback();
+  initShoppingList();
+  initCookMode({ onAddToShopping: addRecipeToShoppingList });
+
+  $('inputCollectionSearch')?.addEventListener('input', () => {
+    renderRepoRecipes();
+    renderCollection();
+  });
 
   // View mode switcher
   document.querySelectorAll('[data-view]').forEach((btn) => {

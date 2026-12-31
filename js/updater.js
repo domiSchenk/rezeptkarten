@@ -2,7 +2,7 @@
 import { $, showToast } from './state.js';
 import { RELEASE_NOTES } from './releases.js';
 
-export const APP_VERSION = RELEASE_NOTES[0]?.version || 'v1.6.0';
+export const APP_VERSION = RELEASE_NOTES[0]?.version || 'v1.8.0';
 const REFRESH_PARAM = '_refresh';
 const MIN_AUTO_CHECK_INTERVAL_MS = 60_000;
 

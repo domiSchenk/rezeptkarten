@@ -3,6 +3,17 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.8.0',
+    kind: 'Minor',
+    title: 'Interaktiver Kochmodus (mit Schritt-Timern) & Smarte Einkaufsliste',
+    changes: [
+      'Neuer Kochmodus direkt über der Vorschau: grosse, küchentaugliche Darstellung mit Bildschirm-Wachhaltefunktion (Screen Wake Lock), Live-Portionenrechner ohne die Karte zu überschreiben, abhakbaren Zutaten und Schritt-für-Schritt-Fokus.',
+      'Automatische Küchentimer-Erkennung in den Zubereitungsschritten (z. B. «ca. 10 Min.», «15–20 Minuten», «1 Std. 30 Min.») mit 1-Klick-Start, parallelen Countdowns, Schnell-Timern und angenehmem Signalton.',
+      'Neue Multi-Rezept-Einkaufsliste im Header und in «3. Rezepte»: kombiniert mehrere Rezepte mit individueller Portionswahl, rechnet gleiche Zutaten & Schweizer Einheiten (g/kg, ml/dl/l, EL/TL, Stück) automatisch zusammen, sortiert nach Supermarkt-Abteilungen und kopiert/teilt die Liste mit einem Klick.',
+      'Schnellsuche unter «3. Rezepte» zum Filtern nach Rezeptname oder Zutaten.'
+    ]
+  },
+  {
     version: 'v1.7.1',
     kind: 'Patch',
     title: 'iOS Safari Druckfix (exakt 2 Seiten & 120 × 80 mm Grösse)',

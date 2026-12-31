@@ -9,6 +9,15 @@ import {
   applyServingsChange
 } from './scaler.js';
 import { renderPreview } from './card-renderer.js';
+import { addRecipeToShoppingList } from './shopping-list.js';
+
+function matchesCollectionQuery(card) {
+  const q = ($('inputCollectionSearch')?.value || '').trim().toLowerCase();
+  if (!q) return true;
+  if ((card.title || '').toLowerCase().includes(q)) return true;
+  if ((card.tip || '').toLowerCase().includes(q)) return true;
+  return (card.ingredients || []).some((i) => !i.divider && (i.name || '').toLowerCase().includes(q));
+}
 
 export function syncFormFromRecipe() {
   const r = state.recipe;
@@ -225,7 +234,13 @@ export function renderRepoRecipes() {
     updateCollectionCountBadge();
     return;
   }
-  state.repoRecipes.forEach((card) => {
+  const filtered = state.repoRecipes.filter(matchesCollectionQuery);
+  if (!filtered.length) {
+    list.innerHTML = '<div class="hint">Keine passenden Repo-Rezepte gefunden.</div>';
+    updateCollectionCountBadge();
+    return;
+  }
+  filtered.forEach((card) => {
     const item = document.createElement('div');
     item.className = 'collection-item' + (card.id === state.recipe.id ? ' active' : '');
 
@@ -247,6 +262,17 @@ export function renderRepoRecipes() {
     const ingCount = (card.ingredients || []).filter((i) => !i.divider).length;
     info.querySelector('.collection-meta').textContent = `${card.servings || '—'} · ${ingCount} Zutaten · ${(card.steps || []).length} Schritte`;
 
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '0.3rem';
+
+    const btnShop = document.createElement('button');
+    btnShop.type = 'button';
+    btnShop.className = 'btn btn-ghost btn-sm';
+    btnShop.textContent = '+ Liste';
+    btnShop.title = 'Zur Einkaufsliste hinzufügen';
+    btnShop.addEventListener('click', () => addRecipeToShoppingList(card));
+
     const btnLoad = document.createElement('button');
     btnLoad.type = 'button';
     btnLoad.className = 'btn btn-sm';
@@ -257,7 +283,8 @@ export function renderRepoRecipes() {
       showToast(`«${card.title}» aus Repo geladen`);
     });
 
-    item.append(thumb, info, btnLoad);
+    actions.append(btnShop, btnLoad);
+    item.append(thumb, info, actions);
     list.appendChild(item);
   });
   updateCollectionCountBadge();
@@ -271,7 +298,14 @@ export function renderCollection() {
     list.innerHTML = '<div class="hint">Noch keine lokal gespeicherten Karten. Klicke oben auf «Speichern».</div>';
     return;
   }
-  state.collection.forEach((card, idx) => {
+  const filtered = state.collection
+    .map((card, idx) => ({ card, idx }))
+    .filter(({ card }) => matchesCollectionQuery(card));
+  if (!filtered.length) {
+    list.innerHTML = '<div class="hint">Keine passenden lokalen Karten gefunden.</div>';
+    return;
+  }
+  filtered.forEach(({ card, idx }) => {
     const item = document.createElement('div');
     item.className = 'collection-item' + (card.id === state.recipe.id ? ' active' : '');
 
@@ -290,6 +324,13 @@ export function renderCollection() {
     const actions = document.createElement('div');
     actions.style.display = 'flex';
     actions.style.gap = '0.3rem';
+
+    const btnShop = document.createElement('button');
+    btnShop.type = 'button';
+    btnShop.className = 'btn btn-ghost btn-sm';
+    btnShop.textContent = '+ Liste';
+    btnShop.title = 'Zur Einkaufsliste hinzufügen';
+    btnShop.addEventListener('click', () => addRecipeToShoppingList(card));
 
     const btnLoad = document.createElement('button');
     btnLoad.type = 'button';
@@ -329,7 +370,7 @@ export function renderCollection() {
       showToast('Karte gelöscht');
     });
 
-    actions.append(btnLoad, btnDup, btnDel);
+    actions.append(btnShop, btnLoad, btnDup, btnDel);
     item.append(thumb, info, actions);
     list.appendChild(item);
   });
