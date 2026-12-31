@@ -3,6 +3,16 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.6.0',
+    kind: 'Minor',
+    title: 'Safari-Update-Mechanismus & Cache-Busting',
+    changes: [
+      'Automatische Update-Prüfung über version.json beim Start und beim Zurückkehren in den Tab – bei neuen Versionen erscheint ein Update-Banner und ein Hinweis-Punkt an der Versionsanzeige.',
+      'Im Release-Notes-Dialog gibt es neu «Nach Updates suchen» sowie «App frisch laden (Cache umgehen)», um in Safari (iOS & macOS) jederzeit zuverlässig die neueste Version ohne Datenverlust zu laden.',
+      'Alle CSS-Dateien und ES-Module werden zentral über Versions-Parameter (?v=...) und eine Import Map geladen, damit Safari keine veralteten Skripte aus dem Cache mischt.'
+    ]
+  },
+  {
     version: 'v1.5.0',
     kind: 'Minor',
     title: 'Toner-/tintensparender 4-Karten-Duplex-Testdruck (Umrisse 1–4)',

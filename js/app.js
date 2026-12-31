@@ -20,6 +20,7 @@ import {
 } from './print.js';
 import { buildBookmarkletCode } from './bookmarklet.js';
 import { RELEASE_NOTES, renderReleaseNotes } from './releases.js';
+import { cleanRefreshParamOnBoot, checkForUpdates, initUpdater } from './updater.js';
 import {
   syncFormFromRecipe, renderIngredientEditor, renderStepsEditor,
   renderRepoRecipes, updateCollectionCountBadge, saveCurrentToCollection,
@@ -403,13 +404,14 @@ function wireEvents() {
     } catch (_) {}
   });
 
-  // Release Notes dialog
+  // Release Notes & Updates dialog
   const versionBtn = $('appVersion');
   if (versionBtn && RELEASE_NOTES.length) {
     versionBtn.textContent = RELEASE_NOTES[0].version;
     versionBtn.addEventListener('click', () => {
       renderReleaseNotes();
       $('releaseNotesDialog').showModal();
+      checkForUpdates({ manual: false });
     });
   }
 
@@ -430,6 +432,7 @@ function wireEvents() {
 }
 
 // ================= BOOT =================
+const wasRefreshed = cleanRefreshParamOnBoot();
 loadStorage();
 
 // Check URL query params or hash on startup!
@@ -440,5 +443,6 @@ if (fromUrl) {
 }
 
 wireEvents();
+initUpdater(wasRefreshed);
 syncFormFromRecipe();
 loadRepoRecipes(false);

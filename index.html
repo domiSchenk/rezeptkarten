@@ -9,10 +9,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/card.css">
-  <link rel="stylesheet" href="css/print.css">
+  <link rel="stylesheet" href="css/styles.css?v=1.6.0">
+  <link rel="stylesheet" href="css/card.css?v=1.6.0">
+  <link rel="stylesheet" href="css/print.css?v=1.6.0">
   <style id="dynamicPageStyle"></style>
+  <script type="importmap">
+    {
+      "imports": {
+        "./js/state.js": "./js/state.js?v=1.6.0",
+        "./js/parser.js": "./js/parser.js?v=1.6.0",
+        "./js/markdown.js": "./js/markdown.js?v=1.6.0",
+        "./js/scaler.js": "./js/scaler.js?v=1.6.0",
+        "./js/card-renderer.js": "./js/card-renderer.js?v=1.6.0",
+        "./js/canvas-export.js": "./js/canvas-export.js?v=1.6.0",
+        "./js/print.js": "./js/print.js?v=1.6.0",
+        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.6.0",
+        "./js/releases.js": "./js/releases.js?v=1.6.0",
+        "./js/editor.js": "./js/editor.js?v=1.6.0",
+        "./js/updater.js": "./js/updater.js?v=1.6.0"
+      }
+    }
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +38,7 @@
       <div style="min-inline-size:0;">
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes anzeigen" aria-haspopup="dialog">v1.5.0</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.6.0</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -77,6 +94,18 @@
     </div>
   </header>
   <div class="mobile-menu-backdrop" id="mobileMenuBackdrop" aria-hidden="true"></div>
+
+  <!-- UPDATE NOTIFICATION BANNER -->
+  <div class="update-banner" id="updateBanner" role="status" aria-live="polite" hidden>
+    <div class="update-banner-inner">
+      <span class="update-banner-dot" aria-hidden="true"></span>
+      <span class="update-banner-text" id="updateBannerText">Neue Version verfügbar.</span>
+      <div class="update-banner-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdateBanner">Jetzt aktualisieren</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnDismissUpdateBanner">Später</button>
+      </div>
+    </div>
+  </div>
 
   <main class="workspace">
     <!-- LEFT: LIVE PREVIEW STAGE -->
@@ -626,10 +655,22 @@
   <!-- ================= RELEASE NOTES DIALOG ================= -->
   <dialog id="releaseNotesDialog" closedby="any" aria-labelledby="releaseNotesTitle">
     <div class="dialog-header">
-      <h1 id="releaseNotesTitle">Release Notes</h1>
+      <h1 id="releaseNotesTitle">Release Notes &amp; Updates</h1>
       <button type="button" class="btn btn-ghost btn-icon" data-close-dialog="releaseNotesDialog" aria-label="Dialog schliessen">✕</button>
     </div>
     <div class="dialog-body">
+      <div class="update-panel">
+        <div class="update-panel-head">
+          <span class="section-title">App-Update &amp; Safari-Cache</span>
+          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.6.0</span>
+        </div>
+        <div class="update-panel-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdateDialog" hidden>Jetzt aktualisieren</button>
+          <button type="button" class="btn btn-sm" id="btnCheckUpdates">Nach Updates suchen</button>
+          <button type="button" class="btn btn-sm" id="btnForceReloadApp">App frisch laden (Cache umgehen)</button>
+        </div>
+        <div class="hint">Erzwingt in Safari das Laden der neuesten App-Version. Deine gespeicherten Rezepte bleiben vollständig erhalten.</div>
+      </div>
       <div class="release-list" id="releaseNotesList"></div>
     </div>
     <div class="dialog-footer">
@@ -644,6 +685,6 @@
   <!-- STATUS TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=1.6.0"></script>
 </body>
 </html>
