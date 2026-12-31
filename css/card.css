@@ -1,0 +1,457 @@
+/* ================= EXACT 12x8 CM RECIPE CARD (3:2) ================= */
+/* 100cqi = 120mm => 1cqi = 1.2mm */
+.recipe-card {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  background: #ffffff;
+  color: #231f1a;
+  box-shadow: var(--shadow-card);
+  container: card / inline-size;
+  overflow: clip;
+  user-select: none;
+  --front-scale: 1;
+  --back-scale: 1;
+  --back-ing-scale: 1;
+  --back-steps-scale: 1;
+  --card-accent: #b49b7c;
+  --card-line: #d6c8b6;
+  --card-frame: #e5dccf;
+  --card-sand: #f6efe6;
+  --card-olive: #82835e;
+  --card-ink: #231f1a;
+  --card-ink-soft: #4c433a;
+}
+
+.recipe-card.minimal-ink {
+  --card-sand: #ffffff;
+}
+
+.recipe-card.no-frame .card-frame-front,
+.recipe-card.no-frame .card-frame-back,
+.recipe-card.no-frame .photo-inset-frame {
+  display: none;
+}
+
+/* --- FRONT CARD --- */
+.card-front-layout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 43.5% 56.5%;
+  grid-template-rows: minmax(0, 1fr);
+  background: #ffffff;
+}
+
+.card-photo-pane {
+  position: relative;
+  overflow: clip;
+  background: #f3eee7;
+  cursor: pointer;
+}
+
+.card-photo-pane.has-photo {
+  cursor: grab;
+  touch-action: none;
+}
+
+.card-photo-pane.is-dragging {
+  cursor: grabbing;
+}
+
+.card-photo-pane:hover .photo-hover-hint {
+  opacity: 1;
+}
+
+.card-photo-pane.is-dragging .photo-hover-hint {
+  opacity: 0;
+}
+
+.card-photo-pane.drag-over {
+  outline: 3px dashed var(--accent);
+  outline-offset: -4px;
+}
+
+.card-photo-img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.photo-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4cqi;
+  color: #8f8272;
+  font-size: 2.1cqi;
+  text-align: center;
+  padding: 4cqi;
+}
+
+.photo-hover-hint {
+  position: absolute;
+  inset-inline: 2.8cqi;
+  inset-block-end: 2.8cqi;
+  background: rgba(34, 30, 26, 0.74);
+  color: #fff;
+  font-size: 1.75cqi;
+  padding: 0.85cqi 1.5cqi;
+  border-radius: 999px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Crisp white editorial frame over photo (matching reference) */
+.photo-inset-frame {
+  position: absolute;
+  inset-block: 2.1cqi;
+  inset-inline-start: 2.1cqi;
+  inset-inline-end: 0;
+  border-block-start: 0.22cqi solid rgba(255, 255, 255, 0.9);
+  border-block-end: 0.22cqi solid rgba(255, 255, 255, 0.9);
+  border-inline-start: 0.22cqi solid rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card-frame-front {
+  position: absolute;
+  inset-block: 2.1cqi;
+  inset-inline-start: 43.5%;
+  inset-inline-end: 2.1cqi;
+  border-block-start: 0.2cqi solid var(--card-frame);
+  border-block-end: 0.2cqi solid var(--card-frame);
+  border-inline-end: 0.2cqi solid var(--card-frame);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card-front-content {
+  position: relative;
+  padding: 4.1cqi 4.2cqi 3.6cqi 3.6cqi;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: clip;
+}
+
+.front-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--card-ink);
+  font-size: calc(5.2cqi * var(--front-scale));
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+}
+
+.front-title.long-title {
+  font-size: calc(4.2cqi * var(--front-scale));
+}
+
+.front-title.very-long-title {
+  font-size: calc(3.55cqi * var(--front-scale));
+}
+
+.editorial-rule {
+  block-size: 0.22cqi;
+  background: var(--card-accent);
+  margin-block: calc(1.4cqi * var(--front-scale)) calc(1.9cqi * var(--front-scale));
+  flex-shrink: 0;
+}
+
+.ingredients-card-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: clip;
+  border: none;
+}
+
+.ingredients-header {
+  background: var(--card-sand);
+  border-radius: 1.2cqi;
+  padding: calc(1.35cqi * var(--front-scale)) 2.1cqi calc(1.25cqi * var(--front-scale));
+  flex-shrink: 0;
+}
+
+.recipe-card.minimal-ink .ingredients-header {
+  border-radius: 0;
+  padding-inline: 0.4cqi;
+  border-block-end: 1px solid var(--card-line);
+}
+
+.ingredients-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: calc(3.05cqi * var(--front-scale));
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--card-ink);
+}
+
+.ingredients-servings {
+  margin: calc(0.25cqi * var(--front-scale)) 0 0;
+  font-size: calc(1.92cqi * var(--front-scale));
+  color: var(--card-ink-soft);
+  line-height: 1.15;
+}
+
+.ingredients-body {
+  flex: 1;
+  background: #ffffff;
+  padding: calc(1.35cqi * var(--front-scale)) 1.6cqi calc(0.9cqi * var(--front-scale));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: calc(0.56cqi * var(--front-scale) * var(--front-scale));
+  min-block-size: 0;
+  overflow: clip;
+}
+
+.ing-row {
+  display: grid;
+  grid-template-columns: 11.2cqi 1fr;
+  column-gap: 2cqi;
+  align-items: baseline;
+  font-size: calc(2.02cqi * var(--front-scale));
+  line-height: 1.18;
+  color: var(--card-ink);
+}
+
+.ing-amount {
+  text-align: right;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--card-ink);
+  white-space: nowrap;
+}
+
+.ing-name {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
+
+.ing-divider {
+  block-size: 0;
+  border-block-start: 1px solid var(--card-line);
+  background: transparent;
+  margin-block: calc(0.36cqi * var(--front-scale) * var(--front-scale));
+  flex-shrink: 0;
+}
+
+/* --- BACK CARD (no recipe title header for maximum space & clarity) --- */
+.card-frame-back {
+  position: absolute;
+  inset: 2.1cqi;
+  border: 0.2cqi solid var(--card-frame);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card-back-layout {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  padding: 4.1cqi 4.4cqi 3.8cqi;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.back-columns {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 29% 1px 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 2.9cqi;
+  min-block-size: 0;
+  overflow: clip;
+}
+
+/* Keep Zutaten & Zubereitung headings always identical and constant size */
+.back-col-heading {
+  margin: 0 0 1.45cqi;
+  font-family: var(--font-serif);
+  font-size: 2.85cqi;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--card-ink);
+  flex-shrink: 0;
+}
+
+.back-ingredients-col {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: clip;
+}
+
+.back-ing-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.68cqi * var(--back-ing-scale) * var(--back-ing-scale));
+}
+
+.back-ing-item {
+  font-size: calc(1.96cqi * var(--back-ing-scale));
+  line-height: 1.2;
+  color: var(--card-ink-soft);
+  display: flex;
+  align-items: baseline;
+  gap: calc(1.05cqi * var(--back-ing-scale));
+}
+
+.back-ing-dot {
+  inline-size: calc(0.65cqi * var(--back-ing-scale));
+  block-size: calc(0.65cqi * var(--back-ing-scale));
+  border-radius: 50%;
+  background: var(--card-accent);
+  flex-shrink: 0;
+  transform: translateY(calc(-0.22cqi * var(--back-ing-scale)));
+}
+
+.back-ing-divider {
+  block-size: 0;
+  border-block-start: 1px solid var(--card-line);
+  background: transparent;
+  margin-block: calc(0.34cqi * var(--back-ing-scale) * var(--back-ing-scale));
+  flex-shrink: 0;
+}
+
+.back-vdivider {
+  inline-size: 0;
+  border-inline-start: 1px solid var(--card-line);
+  background: transparent;
+  align-self: stretch;
+}
+
+.back-steps-col {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: clip;
+}
+
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-block-size: 0;
+  overflow: clip;
+}
+
+.step-item {
+  display: grid;
+  grid-template-columns: calc(3.75cqi * var(--back-steps-scale)) 1fr;
+  column-gap: 1.85cqi;
+  align-items: start;
+  padding-block: calc(1.2cqi * var(--back-steps-scale) * var(--back-steps-scale));
+  border-block-end: 1px solid #e2d8c9;
+}
+
+.step-item:first-child {
+  padding-block-start: 0.15cqi;
+}
+
+.step-item:last-child {
+  border-block-end: none;
+  padding-block-end: 0.35cqi;
+}
+
+.step-badge {
+  inline-size: calc(3.75cqi * var(--back-steps-scale));
+  block-size: calc(3.75cqi * var(--back-steps-scale));
+  border-radius: 50%;
+  background: var(--card-accent);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: calc(2.05cqi * var(--back-steps-scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  margin-block-start: 0.1cqi;
+}
+
+.step-text {
+  margin: 0;
+  font-size: calc(2.02cqi * var(--back-steps-scale));
+  line-height: 1.28;
+  color: var(--card-ink);
+  overflow-wrap: break-word;
+}
+
+/* Olive organic brushstroke Tipp banner matching reference */
+.tip-banner {
+  position: relative;
+  margin-block-start: auto;
+  padding-block-start: calc(0.9cqi * max(0.75, var(--back-steps-scale)));
+  flex-shrink: 0;
+}
+
+.tip-banner[hidden] {
+  display: none;
+}
+
+.tip-ribbon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(1.05cqi * max(0.78, var(--back-steps-scale))) 3.0cqi;
+  min-block-size: calc(5.0cqi * max(0.8, var(--back-steps-scale)));
+}
+
+.tip-brush-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.tip-content {
+  position: relative;
+  z-index: 1;
+  color: #ffffff;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.95cqi;
+  text-align: center;
+  line-height: 1.18;
+}
+
+.tip-label {
+  font-family: var(--font-script);
+  font-size: calc(3.05cqi * max(0.82, var(--back-steps-scale)));
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+.tip-text {
+  font-family: var(--font-serif);
+  font-size: calc(1.98cqi * max(0.82, var(--back-steps-scale)));
+  font-weight: 500;
+}

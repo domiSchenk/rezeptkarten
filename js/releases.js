@@ -1,0 +1,140 @@
+// ================= RELEASE NOTES (SINGLE SOURCE OF TRUTH FOR VERSION) =================
+import { $ } from './state.js';
+
+export const RELEASE_NOTES = [
+  {
+    version: 'v1.4.0',
+    kind: 'Minor',
+    title: 'Aufgeräumte Code-Struktur & echtes Hamburger-Icon',
+    changes: [
+      'Stylesheets sauber getrennt in css/styles.css (App & Mobile), css/card.css (12 × 8 cm Karten) und css/print.css (Drucklayout).',
+      'JavaScript in übersichtliche ES-Module unter js/ aufgeteilt (state, parser, markdown, scaler, card-renderer, canvas-export, print, bookmarklet, editor, releases, app).',
+      'Auf dem Handy ziert den Menü-Button jetzt ein echter kleiner Hamburger statt drei Strichen.',
+      'Weiterhin 100 % statisch ohne Build-Schritt – direkt lauffähig auf GitHub Pages.'
+    ]
+  },
+  {
+    version: 'v1.3.0',
+    kind: 'Minor',
+    title: 'Portionen- & Mengenumrechnung (z. B. Personen, 1 Brot, Stück)',
+    changes: [
+      'Neuer Anzahl-Stepper (− / Zahl / +) mit frei wählbarer Einheit (Vorschläge: Personen, Portionen, Brot, Stück, Blech, Form, Kuchen, Zopf, Gläser u. a. oder eigener Text).',
+      'Automatische, verlustfreie Live-Umrechnung aller Zutatenmengen inkl. Brüche (½, ¼, ¾) und Bereiche (2–3 EL) beim Ändern der Anzahl (per Checkbox abschaltbar).',
+      'Automatische Singular-/Plural-Anpassung (z. B. «1 Brot» ↔ «2 Brote», «für 1 Person» ↔ «für 4 Personen»).'
+    ]
+  },
+  {
+    version: 'v1.2.0',
+    kind: 'Minor',
+    title: 'Handy-Optimierung, Hamburger-Menü & Touch-Foto-Steuerung',
+    changes: [
+      'Auf dem Handy verschwinden die oberen Aktions-Buttons jetzt platzsparend hinter einem Hamburger-Menü mit Hamburger-Icon.',
+      'Seiten-Zoomen (Pinch/Auto-Zoom bei Eingabefeldern) deaktiviert für ein ruhiges App-Gefühl auf dem Smartphone.',
+      'Karten-Überschriften («Vorderseite» / «Foto · Titel · …» sowie «Rückseite» / «Zutaten …») werden auf schmalen Bildschirmen sauber untereinander dargestellt.',
+      'Foto-Verschieben per Finger deutlich flüssiger (ohne DOM-Neuaufbau beim Ziehen) inkl. 2-Finger-Pinch-Zoom direkt auf dem Bild.'
+    ]
+  },
+  {
+    version: 'v1.1.2',
+    kind: 'Patch',
+    title: 'Fix für Textgrösse mit Tipp-Banner & einheitliche Rückseiten-Titel',
+    changes: [
+      'Fehler behoben, bei dem ein aktives Tipp-Banner die «Zubereitung»-Schritte stark verkleinert hat.',
+      'Die Überschriften «Zutaten» und «Zubereitung» auf der Rückseite bleiben jetzt immer exakt gleich gross – nur der Text darunter passt sich bei langen Rezepten an.'
+    ]
+  },
+  {
+    version: 'v1.1.1',
+    kind: 'Patch',
+    title: 'Vollständiger Druck & automatische Anpassung für lange Rezepte',
+    changes: [
+      'Druckkarten werden vor dem Druck jetzt exakt im Format 120 × 80 mm ausgemessen, sodass auch lange Rezepte mit vielen Zutaten (z. B. Lasagne) vollständig und ohne Abschneiden gedruckt werden.',
+      'Auf der Rückseite skalieren «Zutaten» und «Zubereitung» neu unabhängig voneinander, damit lange Zutatenlisten ganz hineinpassen, ohne die Schritte unnötig zu verkleinern.',
+      'Direktes Drucken via Ctrl/Cmd+P befüllt den Druckbereich automatisch mit der aktuellen Karte.'
+    ]
+  },
+  {
+    version: 'v1.1.0',
+    kind: 'Minor',
+    title: 'Release Notes direkt über die Version',
+    changes: [
+      'Klick auf die Versions-Anzeige im Header öffnet jetzt das Release-Notes-Fenster mit allen Änderungen pro Version.',
+      'Versionsnummer wird automatisch aus den Release Notes synchronisiert.'
+    ]
+  },
+  {
+    version: 'v1.0.3',
+    kind: 'Patch',
+    title: 'Einheitliche Linien & zentrierte Schritt-Zahlen',
+    changes: [
+      'Alle Zutaten- und Schritt-Trennlinien auf Vorder- und Rückseite (inkl. 300-DPI-PNG-Export) werden jetzt exakt gleich dick dargestellt.',
+      'Die runden Schritt-Nummern (1, 2, 3, …) sind nun auch beim Editieren auf der rechten Seite mittig zentriert.'
+    ]
+  },
+  {
+    version: 'v1.0.2',
+    kind: 'Patch',
+    title: 'Hochauflösende Fotos von Migusto',
+    changes: [
+      'Das Bookmarklet lädt auf Migusto neu das scharfe 4:3-Hauptbild (1920w) statt des 300-px-Vorschaubilds.',
+      'Ältere Migusto-Links und eingefügte Bild-URLs mit kleiner Auflösung werden in der App automatisch hochskaliert.'
+    ]
+  },
+  {
+    version: 'v1.0.1',
+    kind: 'Patch',
+    title: 'Portionen-Skalierung für Betty Bossi & Migusto',
+    changes: [
+      'Das Bookmarklet erkennt geänderte Personen-/Portionenzahlen auf Betty Bossi und Migusto zuverlässig und rechnet alle Zutatenmengen um.',
+      'Erweiterte Mengenerkennung für Schweizer Einheiten (z. B. Zweiglein, Bund, Dose, Becher).'
+    ]
+  },
+  {
+    version: 'v1.0.0',
+    kind: 'Release',
+    title: 'Erster vollständiger Release (12 × 8 cm Querformat)',
+    changes: [
+      'Einheitliche 12 × 8 cm Rezeptkarten im Querformat mit weissem Druckhintergrund, Vorderseite (Foto & Zutaten) und Rückseite (Zutaten ohne Menge, Schritte, Tipp-Banner).',
+      'Header mit «+ Neues Rezept», Versionsanzeige, «Teilen»-Dialog (Direkt-Link) und Foto-Übernahme von anderen Rezepten.',
+      'Foto direkt per Ziehen verschieben & per Mausrad zoomen, Markdown-Export/-Import für GitHub-Repo-Rezepte (recipes/*.md) sowie Duplex-Druck mit Rezeptauswahl.'
+    ]
+  }
+];
+
+export function renderReleaseNotes() {
+  const list = $('releaseNotesList');
+  if (!list) return;
+  list.innerHTML = '';
+  RELEASE_NOTES.forEach((rel, idx) => {
+    const card = document.createElement('section');
+    card.className = 'release-entry' + (idx === 0 ? ' latest' : '');
+
+    const head = document.createElement('div');
+    head.className = 'release-entry-head';
+
+    const verTag = document.createElement('span');
+    verTag.className = 'release-ver-tag';
+    verTag.textContent = rel.version;
+
+    const kindTag = document.createElement('span');
+    kindTag.className = 'release-kind-tag';
+    kindTag.textContent = rel.kind;
+
+    const title = document.createElement('span');
+    title.className = 'release-entry-title';
+    title.textContent = rel.title;
+
+    head.append(verTag, kindTag, title);
+
+    const ul = document.createElement('ul');
+    ul.className = 'release-changes';
+    rel.changes.forEach((txt) => {
+      const li = document.createElement('li');
+      li.textContent = txt;
+      ul.appendChild(li);
+    });
+
+    card.append(head, ul);
+    list.appendChild(card);
+  });
+}

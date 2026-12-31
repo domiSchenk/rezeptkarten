@@ -1,0 +1,134 @@
+/* ================= PRINT LAYOUT ================= */
+#printArea {
+  display: none;
+}
+
+/* Off-screen 120x80mm host used to compute exact auto-fit scales before printing */
+#printMeasureHost {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 120mm;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+#printMeasureHost .recipe-card {
+  width: 120mm !important;
+  height: 80mm !important;
+  max-width: none !important;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body > *:not(#printArea) {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #printArea {
+    display: block !important;
+  }
+
+  .print-page-card {
+    width: 120mm;
+    height: 80mm;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+  }
+
+  .print-page-card:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-page-card .recipe-card,
+  .print-sheet-cell .recipe-card {
+    width: 120mm !important;
+    height: 80mm !important;
+    box-shadow: none !important;
+    max-width: none !important;
+  }
+
+  .print-sheet-a4-landscape {
+    width: 297mm;
+    height: 210mm;
+    display: grid;
+    grid-template-columns: 120mm 120mm;
+    grid-template-rows: 80mm 80mm;
+    column-gap: 8mm;
+    row-gap: 8mm;
+    place-content: center;
+    page-break-after: always;
+    break-after: page;
+    background: #ffffff;
+  }
+
+  .print-sheet-a4-landscape:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-sheet-a4-portrait {
+    width: 210mm;
+    height: 297mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14mm;
+    background: #ffffff;
+  }
+
+  .print-sheet-a4-portrait-duplex {
+    width: 210mm;
+    height: 297mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8mm;
+    page-break-after: always;
+    break-after: page;
+    background: #ffffff;
+  }
+
+  .print-sheet-a4-portrait-duplex:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-sheet-cell {
+    position: relative;
+    width: 120mm;
+    height: 80mm;
+  }
+
+  .print-sheet-cell-empty {
+    width: 120mm;
+    height: 80mm;
+  }
+
+  /* Subtle corner crop marks outside the 120x80mm card */
+  .crop-mark {
+    position: absolute;
+    width: 4mm;
+    height: 4mm;
+    pointer-events: none;
+  }
+  .crop-tl { top: -4.5mm; left: -4.5mm; border-right: 0.25mm solid #999; border-bottom: 0.25mm solid #999; }
+  .crop-tr { top: -4.5mm; right: -4.5mm; border-left: 0.25mm solid #999; border-bottom: 0.25mm solid #999; }
+  .crop-bl { bottom: -4.5mm; left: -4.5mm; border-right: 0.25mm solid #999; border-top: 0.25mm solid #999; }
+  .crop-br { bottom: -4.5mm; right: -4.5mm; border-left: 0.25mm solid #999; border-top: 0.25mm solid #999; }
+}
