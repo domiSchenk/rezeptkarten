@@ -32,6 +32,7 @@ export function renderCardDataIntoDom(frontCardEl, backCardEl, recipe, settings,
     const px = recipe.photoX ?? 50;
     const py = recipe.photoY ?? 50;
     const pz = recipe.photoZoom ?? 100;
+    imgEl.referrerPolicy = 'no-referrer';
     if (imgEl.getAttribute('src') !== recipe.image) {
       imgEl.src = recipe.image;
     }

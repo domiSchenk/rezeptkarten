@@ -6,29 +6,30 @@
   <title>Rezeptkarten Studio · 12 × 8 cm Querformat</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 26'%3E%3Crect x='1' y='1' width='34' height='24' rx='4' fill='%23ffffff' stroke='%238b7355' stroke-width='2'/%3E%3Crect x='2' y='2' width='14' height='22' rx='3' fill='%23f5ede2'/%3E%3C/svg%3E">
   <meta name="description" content="Einheitliche 12×8 cm Rezeptkarten im Querformat gestalten, teilen, drucken und als Markdown oder 300-DPI-PNG exportieren.">
+  <meta name="referrer" content="no-referrer">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1.8.2">
-  <link rel="stylesheet" href="css/card.css?v=1.8.2">
-  <link rel="stylesheet" href="css/print.css?v=1.8.2">
+  <link rel="stylesheet" href="css/styles.css?v=1.8.3">
+  <link rel="stylesheet" href="css/card.css?v=1.8.3">
+  <link rel="stylesheet" href="css/print.css?v=1.8.3">
   <style id="dynamicPageStyle"></style>
   <script type="importmap">
     {
       "imports": {
-        "./js/state.js": "./js/state.js?v=1.8.2",
-        "./js/parser.js": "./js/parser.js?v=1.8.2",
-        "./js/markdown.js": "./js/markdown.js?v=1.8.2",
-        "./js/scaler.js": "./js/scaler.js?v=1.8.2",
-        "./js/card-renderer.js": "./js/card-renderer.js?v=1.8.2",
-        "./js/canvas-export.js": "./js/canvas-export.js?v=1.8.2",
-        "./js/print.js": "./js/print.js?v=1.8.2",
-        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.8.2",
-        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.8.2",
-        "./js/releases.js": "./js/releases.js?v=1.8.2",
-        "./js/editor.js": "./js/editor.js?v=1.8.2",
-        "./js/updater.js": "./js/updater.js?v=1.8.2",
-        "./js/shopping-list.js": "./js/shopping-list.js?v=1.8.2"
+        "./js/state.js": "./js/state.js?v=1.8.3",
+        "./js/parser.js": "./js/parser.js?v=1.8.3",
+        "./js/markdown.js": "./js/markdown.js?v=1.8.3",
+        "./js/scaler.js": "./js/scaler.js?v=1.8.3",
+        "./js/card-renderer.js": "./js/card-renderer.js?v=1.8.3",
+        "./js/canvas-export.js": "./js/canvas-export.js?v=1.8.3",
+        "./js/print.js": "./js/print.js?v=1.8.3",
+        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.8.3",
+        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.8.3",
+        "./js/releases.js": "./js/releases.js?v=1.8.3",
+        "./js/editor.js": "./js/editor.js?v=1.8.3",
+        "./js/updater.js": "./js/updater.js?v=1.8.3",
+        "./js/shopping-list.js": "./js/shopping-list.js?v=1.8.3"
       }
     }
   </script>
@@ -40,7 +41,7 @@
       <div style="min-inline-size:0;">
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.8.2</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.8.3</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -139,7 +140,7 @@
           <div class="recipe-card" id="frontCard" aria-label="Vorschau Vorderseite">
             <div class="card-front-layout">
               <div class="card-photo-pane" id="photoDropTarget" title="Bild ziehen zum Verschieben, Mausrad zum Zoomen oder Datei hierher ziehen">
-                <img class="card-photo-img" id="previewPhoto" alt="Rezeptfoto">
+                <img class="card-photo-img" id="previewPhoto" alt="Rezeptfoto" referrerpolicy="no-referrer">
                 <div class="photo-empty" id="photoEmpty" hidden>
                   <span>Bild auswählen oder hierher ziehen</span>
                 </div>
@@ -848,7 +849,7 @@
       <div class="update-panel">
         <div class="update-panel-head">
           <span class="section-title">App-Update &amp; Safari-Cache</span>
-          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.8.2</span>
+          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.8.3</span>
         </div>
         <div class="update-panel-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdateDialog" hidden>Jetzt aktualisieren</button>
@@ -930,6 +931,6 @@
   <!-- STATUS TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=1.8.2"></script>
+  <script type="module" src="js/app.js?v=1.8.3"></script>
 </body>
 </html>

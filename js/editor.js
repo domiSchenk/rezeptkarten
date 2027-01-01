@@ -247,6 +247,7 @@ export function renderRepoRecipes() {
     const thumb = document.createElement('img');
     thumb.className = 'collection-thumb';
     thumb.alt = '';
+    thumb.referrerPolicy = 'no-referrer';
     if (card.image) thumb.src = card.image;
 
     const info = document.createElement('div');
@@ -312,6 +313,7 @@ export function renderCollection() {
     const thumb = document.createElement('img');
     thumb.className = 'collection-thumb';
     thumb.alt = '';
+    thumb.referrerPolicy = 'no-referrer';
     if (card.image) thumb.src = card.image;
 
     const info = document.createElement('div');

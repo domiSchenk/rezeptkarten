@@ -38,6 +38,7 @@ function loadImgForCanvas(src) {
     if (!src) { resolve(null); return; }
     const img = new Image();
     img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
     img.src = src;

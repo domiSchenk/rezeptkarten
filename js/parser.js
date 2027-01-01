@@ -308,3 +308,170 @@ export function extractRecipeFromJsonLd(htmlText) {
   }
   return out;
 }
+
+// ================= SCHEMA.ORG MICRODATA EXTRACTOR (E.G. SWISSMILK) =================
+function pickBestSrcsetUrl(srcset) {
+  const candidates = [];
+  const re = /(?:^|,)\s*(\S+)\s+(\d+)w(?=\s*(?:,|$))/gi;
+  let m;
+  while ((m = re.exec(String(srcset || ''))) !== null) {
+    candidates.push({ url: m[1], width: Number(m[2]) });
+  }
+  if (!candidates.length) return '';
+  const ideal = candidates.filter((x) => x.width >= 1600 && x.width <= 2400).sort((a, b) => a.width - b.width);
+  if (ideal.length) return upgradeRecipeImageUrl(ideal[0].url);
+  const mid = candidates.filter((x) => x.width >= 1200 && x.width <= 2400).sort((a, b) => b.width - a.width);
+  if (mid.length) return upgradeRecipeImageUrl(mid[0].url);
+  candidates.sort((a, b) => b.width - a.width);
+  return upgradeRecipeImageUrl(candidates[0].url);
+}
+
+function extractHowToStepsFromJsonLd(htmlText) {
+  const regex = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  const steps = [];
+  const collectSteps = (inst) => {
+    if (!inst) return;
+    if (typeof inst === 'string') {
+      inst.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).forEach((s) => steps.push(decodeHtmlEntities(s)));
+    } else if (Array.isArray(inst)) {
+      inst.forEach(collectSteps);
+    } else if (typeof inst === 'object') {
+      if (inst.text) steps.push(decodeHtmlEntities(String(inst.text).trim()));
+      else if (inst.itemListElement) collectSteps(inst.itemListElement);
+    }
+  };
+  while ((match = regex.exec(htmlText)) !== null) {
+    try {
+      const parsed = JSON.parse(match[1].trim());
+      const walk = (node) => {
+        if (!node || steps.length) return;
+        if (Array.isArray(node)) { node.forEach(walk); return; }
+        if (typeof node === 'object') {
+          const t = node['@type'];
+          if (t === 'HowTo' || (Array.isArray(t) && t.includes('HowTo'))) {
+            collectSteps(node.step);
+            return;
+          }
+          if (node['@graph']) walk(node['@graph']);
+        }
+      };
+      walk(parsed);
+    } catch (_) {}
+  }
+  return steps;
+}
+
+export function extractRecipeFromMicrodata(htmlText) {
+  if (!htmlText || typeof DOMParser === 'undefined') return null;
+  const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+  const root = doc.querySelector('[itemtype*="schema.org/Recipe" i]')
+    || (doc.querySelector('[itemprop="recipeIngredient"],[itemprop="ingredients"]') ? doc : null);
+  if (!root) return null;
+
+  const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const isOwn = (el) => {
+    if (root === doc) return true;
+    const scope = el.hasAttribute('itemscope')
+      ? el.parentElement?.closest('[itemscope]')
+      : el.closest('[itemscope]');
+    return !scope || scope === root;
+  };
+  const readVal = (el) => {
+    if (!el) return '';
+    const tag = el.tagName;
+    if (tag === 'META') return clean(el.getAttribute('content'));
+    if (tag === 'IMG') return el.getAttribute('src') || '';
+    if (tag === 'LINK' || tag === 'A') return el.getAttribute('href') || clean(el.textContent);
+    if (tag === 'DATA' || tag === 'METER') return clean(el.getAttribute('value') || el.textContent);
+    return clean(el.textContent);
+  };
+  const queryOwn = (sel) => [...root.querySelectorAll(sel)].filter(isOwn);
+
+  const ingredients = [];
+  let prevGroup = null;
+  for (const el of queryOwn('[itemprop="recipeIngredient"],[itemprop="ingredients"]')) {
+    const grp = el.closest('tbody,ul,ol');
+    if (prevGroup && grp && grp !== prevGroup && ingredients.length && !ingredients[ingredients.length - 1].divider) {
+      ingredients.push({ divider: true });
+    }
+    prevGroup = grp || prevGroup;
+    if (el.tagName === 'TR') {
+      const cells = [...el.querySelectorAll('td,th')];
+      if (cells.length >= 2) {
+        const amount = clean(cells[0].textContent);
+        const name = clean(cells.slice(1).map((c) => c.textContent).join(' '));
+        if (name) ingredients.push({ amount, name });
+        continue;
+      }
+      if (cells.length === 1) {
+        const name = clean(cells[0].textContent);
+        if (name) ingredients.push({ amount: '', name });
+        continue;
+      }
+    }
+    const raw = readVal(el);
+    if (raw) ingredients.push(parseIngredientLine(raw));
+  }
+
+  const steps = [];
+  for (const el of queryOwn('[itemprop="recipeInstructions"]')) {
+    const textEls = [...el.querySelectorAll('[itemprop="text"]')].map(readVal).filter(Boolean);
+    if (textEls.length) {
+      textEls.forEach((t) => steps.push(t));
+      continue;
+    }
+    const subEls = [...el.querySelectorAll('li,p')].map((x) => clean(x.textContent)).filter(Boolean);
+    if (subEls.length) {
+      subEls.forEach((t) => steps.push(t));
+      continue;
+    }
+    const raw = readVal(el);
+    if (raw) steps.push(raw);
+  }
+  if (!steps.length) {
+    extractHowToStepsFromJsonLd(htmlText).forEach((s) => steps.push(s));
+  }
+
+  if (!ingredients.length && !steps.length) return null;
+
+  const out = createBlankRecipe();
+  const nameEl = queryOwn('[itemprop="name"]').find((el) => readVal(el));
+  const h1 = root.querySelector('h1');
+  const titleEl = doc.querySelector('title');
+  out.title = (nameEl ? readVal(nameEl) : '')
+    || (h1 ? clean(h1.textContent) : '')
+    || (titleEl ? clean(titleEl.textContent).split(/[|\-–]/)[0].trim() : '')
+    || 'Rezept';
+
+  const yieldEl = queryOwn('[itemprop="recipeYield"]').find((el) => readVal(el));
+  let yStr = yieldEl ? readVal(yieldEl) : '';
+  if (!yStr) {
+    const calc = root.querySelector('#IngredientsCalculatorText,[class*="IngredientsCalculator--header--text"]');
+    if (calc) yStr = clean(calc.textContent);
+  }
+  out.servings = yStr ? (/^\d+$/.test(yStr) ? `für ${yStr} Personen` : yStr) : '';
+
+  if (ingredients.length) out.ingredients = ingredients;
+  if (steps.length) out.steps = steps;
+
+  const swissHero = doc.querySelector('.DetailPageHeader--imgWrapper img[srcset*="res.cloudinary.com/swissmilk"]');
+  if (swissHero) {
+    out.image = pickBestSrcsetUrl(swissHero.getAttribute('srcset'));
+  }
+  if (!out.image) {
+    const imgs = queryOwn('[itemprop="image"]').map(readVal).filter(Boolean);
+    if (imgs.length) out.image = pickBestJsonLdImage(imgs);
+  }
+  if (!out.image) {
+    const og = doc.querySelector('meta[property="og:image"],meta[name="twitter:image"]');
+    if (og?.getAttribute('content')) out.image = upgradeRecipeImageUrl(og.getAttribute('content'));
+  }
+
+  return out;
+}
+
+export function extractRecipeFromHtml(htmlText) {
+  return extractRecipeFromJsonLd(htmlText) || extractRecipeFromMicrodata(htmlText);
+}
+

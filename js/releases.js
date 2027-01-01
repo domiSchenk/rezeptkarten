@@ -3,6 +3,15 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.8.3',
+    kind: 'Patch',
+    title: 'Swissmilk- & Schema.org-Microdata-Import behoben',
+    changes: [
+      '1-Klick-Bookmarklet und HTML-Import unterstützen jetzt neben JSON-LD auch Schema.org-Microdata (z. B. Swissmilk.ch) inkl. sauber getrennter Mengenspalten, Zutatengruppen-Trennlinien, Live-Portionen ohne Doppel-Umrechnung sowie hochauflösender, PNG-Export-kompatibler Rezeptfotos.',
+      'Hinweis: Damit die Änderung im Browser-Bookmarklet aktiv wird, bitte den Button «📌 An Rezeptkarten senden» einmal neu in die Lesezeichenleiste ziehen (oder den kopierten Code im bestehenden Lesezeichen ersetzen).'
+    ]
+  },
+  {
     version: 'v1.8.2',
     kind: 'Patch',
     title: 'Zeilenumbrüche in Zubereitungsschritten unterstützt',

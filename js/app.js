@@ -451,7 +451,7 @@ const wasRefreshed = cleanRefreshParamOnBoot();
 loadStorage();
 
 // Check URL query params or hash on startup!
-const fromUrl = parseRecipeFromSearchOrHash(window.location.search || window.location.hash);
+const fromUrl = parseRecipeFromSearchOrHash(window.location.search) || parseRecipeFromSearchOrHash(window.location.hash);
 if (fromUrl) {
   state.recipe = fromUrl;
   setTimeout(() => showToast(`«${fromUrl.title}» aus URL-Parametern geladen`), 300);

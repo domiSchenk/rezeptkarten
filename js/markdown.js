@@ -1,6 +1,6 @@
 // ================= MARKDOWN EXPORT / IMPORT, RAW TEXT PARSER & REPO LOADER =================
 import { state, createBlankRecipe, slugify, showToast, triggerDownload } from './state.js';
-import { parseIngredientLine, extractRecipeFromJsonLd } from './parser.js';
+import { parseIngredientLine, extractRecipeFromHtml } from './parser.js';
 
 export function recipeToMarkdown(recipe, options = {}) {
   const slug = slugify(recipe.title);
@@ -174,9 +174,9 @@ export function parseRawRecipeText(text) {
   if (/^---\s*\r?\n[\s\S]*?\r?\n---/.test(text.trim()) || /^##\s+(Zutaten|Zubereitung)/im.test(text)) {
     return parseMarkdownRecipe(text);
   }
-  if (/<script[^>]*ld\+json/i.test(text)) {
-    const fromLd = extractRecipeFromJsonLd(text);
-    if (fromLd) return fromLd;
+  if (/<(?:script[^>]*ld\+json|[^>]*itemprop=|[^>]*schema\.org\/Recipe)/i.test(text)) {
+    const fromHtml = extractRecipeFromHtml(text);
+    if (fromHtml) return fromHtml;
   }
   const lines = text.split(/\r?\n/).map((l) => l.trim());
   const out = createBlankRecipe();
