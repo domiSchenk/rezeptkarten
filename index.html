@@ -10,26 +10,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1.9.0">
-  <link rel="stylesheet" href="css/card.css?v=1.9.0">
-  <link rel="stylesheet" href="css/print.css?v=1.9.0">
+  <link rel="stylesheet" href="css/styles.css?v=1.9.1">
+  <link rel="stylesheet" href="css/card.css?v=1.9.1">
+  <link rel="stylesheet" href="css/print.css?v=1.9.1">
   <style id="dynamicPageStyle"></style>
   <script type="importmap">
     {
       "imports": {
-        "./js/state.js": "./js/state.js?v=1.9.0",
-        "./js/parser.js": "./js/parser.js?v=1.9.0",
-        "./js/markdown.js": "./js/markdown.js?v=1.9.0",
-        "./js/scaler.js": "./js/scaler.js?v=1.9.0",
-        "./js/card-renderer.js": "./js/card-renderer.js?v=1.9.0",
-        "./js/canvas-export.js": "./js/canvas-export.js?v=1.9.0",
-        "./js/print.js": "./js/print.js?v=1.9.0",
-        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.9.0",
-        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.9.0",
-        "./js/releases.js": "./js/releases.js?v=1.9.0",
-        "./js/editor.js": "./js/editor.js?v=1.9.0",
-        "./js/updater.js": "./js/updater.js?v=1.9.0",
-        "./js/shopping-list.js": "./js/shopping-list.js?v=1.9.0"
+        "./js/state.js": "./js/state.js?v=1.9.1",
+        "./js/parser.js": "./js/parser.js?v=1.9.1",
+        "./js/zip.js": "./js/zip.js?v=1.9.1",
+        "./js/markdown.js": "./js/markdown.js?v=1.9.1",
+        "./js/scaler.js": "./js/scaler.js?v=1.9.1",
+        "./js/card-renderer.js": "./js/card-renderer.js?v=1.9.1",
+        "./js/canvas-export.js": "./js/canvas-export.js?v=1.9.1",
+        "./js/print.js": "./js/print.js?v=1.9.1",
+        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.9.1",
+        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.9.1",
+        "./js/releases.js": "./js/releases.js?v=1.9.1",
+        "./js/editor.js": "./js/editor.js?v=1.9.1",
+        "./js/updater.js": "./js/updater.js?v=1.9.1",
+        "./js/shopping-list.js": "./js/shopping-list.js?v=1.9.1"
       }
     }
   </script>
@@ -41,7 +42,7 @@
       <div style="min-inline-size:0;">
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.9.0</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.9.1</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -116,8 +117,8 @@
           <button type="button" class="more-menu-item" id="btnOpenExport">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span class="more-menu-item-text">
-              <span class="more-menu-item-title">Export (.md / PNG)</span>
-              <span class="more-menu-item-desc">Markdown fürs Repo &amp; 300 DPI</span>
+              <span class="more-menu-item-title">Export (ZIP / .md / PNG)</span>
+              <span class="more-menu-item-desc">Massen-ZIP fürs Repo &amp; 300 DPI</span>
             </span>
           </button>
         </div>
@@ -385,6 +386,7 @@
           <div class="form-section">
             <div class="section-head">
               <h2 class="section-title">Zutatenliste auf Rückseite (ohne Menge)</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnResetBackIng" title="Manuelle Änderungen verwerfen und wieder automatisch von der Vorderseite übernehmen" hidden>Auf automatisch zurücksetzen</button>
             </div>
             <label class="checkbox-row" for="chkAutoBackIng">
               <input type="checkbox" id="chkAutoBackIng" checked>
@@ -395,7 +397,10 @@
 
             <div id="backIngManualWrap" hidden style="margin-block-start:0.75rem;">
               <div class="field">
-                <label for="inputManualBackIng">Eigene Zutatenliste für die Rückseite (eine Zutat pro Zeile, <code>---</code> für Trennlinie)</label>
+                <div class="field-label-row">
+                  <label for="inputManualBackIng">Eigene Zutatenliste für die Rückseite (eine Zutat pro Zeile, <code>---</code> für Trennlinie)</label>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnReloadBackIngFromFront" title="Aktuelle Zutaten von der Vorderseite neu in das Textfeld laden" hidden>Stand «Automatisch» laden</button>
+                </div>
                 <textarea id="inputManualBackIng" class="textarea" rows="8"></textarea>
               </div>
             </div>
@@ -455,6 +460,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Neues Rezept
       </button>
+      <button type="button" class="btn" id="btnRecipesExportZip" title="Alle Rezepte, Bilder &amp; recipes/index.json als ZIP herunterladen">Alle als ZIP</button>
       <button type="button" class="btn" data-close-dialog="recipesDialog" autofocus>Schliessen</button>
     </div>
   </dialog>
@@ -462,18 +468,42 @@
   <!-- ================= IMPORT & AI-LINK DIALOG (100% STATIC / GITHUB PAGES) ================= -->
   <dialog id="importDialog" closedby="any" aria-labelledby="importDialogTitle">
     <div class="dialog-header">
-      <h1 id="importDialogTitle">Rezept importieren &amp; AI-Query-Link</h1>
+      <h1 id="importDialogTitle">Rezept importieren</h1>
       <button type="button" class="btn btn-ghost btn-icon" data-close-dialog="importDialog" aria-label="Dialog schliessen">✕</button>
     </div>
     <div class="dialog-body">
       <div class="modal-tabs" role="tablist" aria-label="Import-Methoden">
-        <button type="button" class="btn btn-sm" data-import-tab="ai" aria-pressed="true">AI-Prompt &amp; Query-Link</button>
-        <button type="button" class="btn btn-sm" data-import-tab="bookmarklet" aria-pressed="false">1-Klick Bookmarklet</button>
+        <button type="button" class="btn btn-sm" data-import-tab="bookmarklet" aria-pressed="true">1-Klick Bookmarklet</button>
+        <button type="button" class="btn btn-sm" data-import-tab="ai" aria-pressed="false">AI-Prompt &amp; Query-Link</button>
         <button type="button" class="btn btn-sm" data-import-tab="text" aria-pressed="false">Text / Markdown / HTML</button>
       </div>
 
-      <!-- Import Tab 1: AI Prompt & Query Params (Default for GitHub Pages) -->
-      <div id="importPaneAi">
+      <!-- Import Tab 1: 1-Click Browser Bookmarklet (Default · Zero Server, Zero CORS!) -->
+      <div id="importPaneBookmarklet">
+        <div class="callout">
+          <strong>Rezepte direkt von Fooby, Swissmilk, Betty Bossi, Migusto &amp; Chefkoch holen – inkl. angepasster Portionen!</strong><br>
+          Das Bookmarklet läuft direkt im Browser auf der offenen Rezeptseite (keine CORS-Sperre), erkennt automatisch, falls du auf der Seite die <strong>Portionen-Anzahl geändert</strong> hast, rechnet alle Zutatenmengen passend um und öffnet deine GitHub-Pages-App fertig ausgefüllt.
+        </div>
+
+        <div class="field" style="margin-block-start:0.75rem;">
+          <label for="inputBookmarkletBaseUrl">Ziel-URL deiner App (GitHub Pages)</label>
+          <input type="url" id="inputBookmarkletBaseUrl" class="input" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem; padding:0.9rem; background:var(--bg-subtle); border:1px dashed var(--border-strong); border-radius:var(--radius-md);">
+          <a id="bookmarkletLink" href="#" class="btn btn-primary" style="text-decoration:none; cursor:grab;" title="In die Lesezeichenleiste ziehen">📌 An Rezeptkarten senden</a>
+          <button type="button" class="btn btn-sm" id="btnCopyBookmarklet" autofocus>Bookmarklet-Code kopieren</button>
+        </div>
+
+        <ol class="hint" style="margin:0.5rem 0 0; padding-inline-start:1.25rem; display:flex; flex-direction:column; gap:0.3rem;">
+          <li>Ziehe den Button <strong>«An Rezeptkarten senden»</strong> in deine Browser-Lesezeichenleiste (oder speichere den kopierten Code als Lesezeichen-URL).</li>
+          <li>Öffne ein Rezept (z. B. Swissmilk, Fooby, Betty Bossi, Chefkoch) und stelle bei Bedarf zuerst deine gewünschte <strong>Portionen-Anzahl</strong> ein.</li>
+          <li>Klicke das Lesezeichen an → deine Rezeptkarte öffnet sich direkt mit den umgerechneten Mengen!</li>
+        </ol>
+      </div>
+
+      <!-- Import Tab 2: AI Prompt & Query Params -->
+      <div id="importPaneAi" hidden>
         <div class="callout">
           <strong>Perfekt für GitHub Pages + ChatGPT / Antigravity (ohne Server):</strong><br>
           Die App liest Rezepte direkt aus URL-Query-Parametern (<code>?title=...&amp;servings=...&amp;ingredients=...&amp;steps=...&amp;tip=...</code>) oder dem URL-Hash (<code>#...</code>).
@@ -481,7 +511,7 @@
 
         <div class="field" style="margin-block-start:0.75rem;">
           <label for="inputAiRecipeUrl">Rezept-Website URL (für den AI-Prompt)</label>
-          <input type="url" id="inputAiRecipeUrl" class="input" placeholder="https://fooby.ch/de/rezepte/..." autocorrect="off" autocapitalize="none" spellcheck="false" autofocus>
+          <input type="url" id="inputAiRecipeUrl" class="input" placeholder="https://fooby.ch/de/rezepte/..." autocorrect="off" autocapitalize="none" spellcheck="false">
         </div>
 
         <div class="field">
@@ -506,30 +536,6 @@
             <button type="button" class="btn btn-olive" id="btnLoadQueryUrl">Laden</button>
           </div>
         </div>
-      </div>
-
-      <!-- Import Tab 2: 1-Click Browser Bookmarklet (Zero Server, Zero CORS!) -->
-      <div id="importPaneBookmarklet" hidden>
-        <div class="callout">
-          <strong>Rezepte direkt von Fooby, Swissmilk, Betty Bossi, Migusto &amp; Chefkoch holen – inkl. angepasster Portionen!</strong><br>
-          Das Bookmarklet läuft direkt im Browser auf der offenen Rezeptseite (keine CORS-Sperre), erkennt automatisch, falls du auf der Seite die <strong>Portionen-Anzahl geändert</strong> hast, rechnet alle Zutatenmengen passend um und öffnet deine GitHub-Pages-App fertig ausgefüllt.
-        </div>
-
-        <div class="field" style="margin-block-start:0.75rem;">
-          <label for="inputBookmarkletBaseUrl">Ziel-URL deiner App (GitHub Pages)</label>
-          <input type="url" id="inputBookmarkletBaseUrl" class="input" autocorrect="off" autocapitalize="none" spellcheck="false">
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem; padding:0.9rem; background:var(--bg-subtle); border:1px dashed var(--border-strong); border-radius:var(--radius-md);">
-          <a id="bookmarkletLink" href="#" class="btn btn-primary" style="text-decoration:none; cursor:grab;" title="In die Lesezeichenleiste ziehen">📌 An Rezeptkarten senden</a>
-          <button type="button" class="btn btn-sm" id="btnCopyBookmarklet">Bookmarklet-Code kopieren</button>
-        </div>
-
-        <ol class="hint" style="margin:0.5rem 0 0; padding-inline-start:1.25rem; display:flex; flex-direction:column; gap:0.3rem;">
-          <li>Ziehe den Button <strong>«An Rezeptkarten senden»</strong> in deine Browser-Lesezeichenleiste (oder speichere den kopierten Code als Lesezeichen-URL).</li>
-          <li>Öffne ein Rezept (z. B. Swissmilk, Fooby, Betty Bossi, Chefkoch) und stelle bei Bedarf zuerst deine gewünschte <strong>Portionen-Anzahl</strong> ein.</li>
-          <li>Klicke das Lesezeichen an → deine Rezeptkarte öffnet sich direkt mit den umgerechneten Mengen!</li>
-        </ol>
       </div>
 
       <!-- Import Tab 3: Raw Text / Markdown / HTML -->
@@ -807,22 +813,44 @@
     </div>
   </dialog>
 
-  <!-- ================= EXPORT DIALOG (MARKDOWN & 300 DPI PNG) ================= -->
+  <!-- ================= EXPORT DIALOG (MARKDOWN, REPO-ZIP & 300 DPI PNG) ================= -->
   <dialog id="exportDialog" closedby="any" aria-labelledby="exportDialogTitle">
     <div class="dialog-header">
-      <h1 id="exportDialogTitle">Exportieren (Markdown fürs Repo &amp; 300 DPI PNG)</h1>
+      <h1 id="exportDialogTitle">Exportieren (Markdown, ZIP fürs Repo &amp; PNG)</h1>
       <button type="button" class="btn btn-ghost btn-icon" data-close-dialog="exportDialog" aria-label="Dialog schliessen">✕</button>
     </div>
     <div class="dialog-body">
       <div class="form-section" style="margin-block-end:0.6rem; padding-block-end:1rem;">
         <div class="section-head">
-          <h2 class="section-title">Markdown fürs GitHub-Repo (<code>recipes/*.md</code>)</h2>
+          <h2 class="section-title">Massen-Export fürs GitHub-Repo (<code>.zip</code>)</h2>
+        </div>
+        <div class="zip-export-box">
+          <div class="hint">
+            Packt alle Rezepte als <code>recipes/*.md</code>, die dazugehörigen Fotos unter <code>recipes/images/</code> sowie eine aktualisierte <code>recipes/index.json</code> in eine einzige <code>.zip</code>-Datei – einfach im Repo-Ordner entpacken und committen.
+          </div>
+          <label class="checkbox-row" for="chkZipIncludeRepo">
+            <input type="checkbox" id="chkZipIncludeRepo" checked>
+            <span>Bestehende Repo-Rezepte ebenfalls ins ZIP packen (lokale Änderungen haben Vorrang)</span>
+          </label>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem;">
+            <button type="button" class="btn btn-primary" id="btnDownloadZipAll" autofocus>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Alle Rezepte + Bilder (.zip)</span>
+            </button>
+            <span class="hint" id="zipExportSummary"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section" style="margin-block-end:0.6rem; padding-block-end:1rem;">
+        <div class="section-head">
+          <h2 class="section-title">Einzelne Karte als Markdown (<code>recipes/*.md</code>)</h2>
         </div>
         <div class="hint" style="margin-block-end:0.7rem;">
           Speichere die exportierte <code>.md</code>-Datei im Ordner <code>recipes/</code> deines Repos (und das dazugehörige Foto unter <code>recipes/images/</code>). Nach dem Push erscheint das Rezept automatisch in der App unter «Rezepte» im Menü und im Druckdialog.
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap:0.55rem;">
-          <button type="button" class="btn btn-primary" id="btnDownloadMd">Markdown (.md)</button>
+          <button type="button" class="btn" id="btnDownloadMd">Markdown (.md)</button>
           <button type="button" class="btn" id="btnDownloadMdAndImg">Markdown + Bild (.jpg)</button>
           <button type="button" class="btn" id="btnCopyMd">Markdown kopieren</button>
         </div>
@@ -893,7 +921,7 @@
       <div class="update-panel">
         <div class="update-panel-head">
           <span class="section-title">App-Update &amp; Safari-Cache</span>
-          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.9.0</span>
+          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.9.1</span>
         </div>
         <div class="update-panel-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdateDialog" hidden>Jetzt aktualisieren</button>
@@ -975,6 +1003,6 @@
   <!-- STATUS TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=1.9.0"></script>
+  <script type="module" src="js/app.js?v=1.9.1"></script>
 </body>
 </html>

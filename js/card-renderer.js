@@ -209,11 +209,32 @@ export function computeCardScale(frontCardEl, backCardEl, density, options = {})
   }
 }
 
+export function getAutoBackIngredientsText(recipe = state.recipe) {
+  return getBackIngredientsList({ ...recipe, autoBackIngredients: true })
+    .map((i) => (i.divider ? '---' : i.name))
+    .join('\n');
+}
+
 export function renderBackAutoTags() {
   const wrap = $('backIngAutoPreview');
-  wrap.hidden = !state.recipe.autoBackIngredients;
-  $('backIngManualWrap').hidden = !!state.recipe.autoBackIngredients;
-  if (!state.recipe.autoBackIngredients) return;
+  const isAuto = !!state.recipe.autoBackIngredients;
+  const autoText = getAutoBackIngredientsText(state.recipe).trim();
+  const manualText = String(state.recipe.manualBackIngredients || '').replace(/\r\n?/g, '\n').trim();
+  const hasManualDiff = Boolean(manualText) && manualText !== autoText;
+
+  wrap.hidden = !isAuto;
+  $('backIngManualWrap').hidden = isAuto;
+
+  const resetBtn = $('btnResetBackIng');
+  if (resetBtn) {
+    resetBtn.hidden = isAuto && !manualText;
+  }
+  const reloadBtn = $('btnReloadBackIngFromFront');
+  if (reloadBtn) {
+    reloadBtn.hidden = isAuto || !hasManualDiff;
+  }
+
+  if (!isAuto) return;
   wrap.innerHTML = '';
   const list = getBackIngredientsList(state.recipe);
   for (const item of list) {

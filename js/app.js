@@ -9,10 +9,10 @@ import {
 } from './parser.js';
 import {
   recipeToMarkdown, parseMarkdownRecipe, parseRawRecipeText,
-  fetchRepoRecipes, downloadMarkdownFile
+  fetchRepoRecipes, downloadMarkdownFile, getBulkExportRecipes, exportRecipesZip
 } from './markdown.js';
 import { captureScaleBase } from './scaler.js';
-import { computeCardScale, renderPreview } from './card-renderer.js';
+import { computeCardScale, renderPreview, getAutoBackIngredientsText } from './card-renderer.js';
 import { downloadPng } from './canvas-export.js';
 import {
   renderPrintDialogOptions, renderDuplexDiagram, renderCalibrationSummary,
@@ -366,13 +366,11 @@ function wireEvents() {
     showToast('Zutaten übernommen');
   });
 
-  // Back ingredients toggle & manual edit
+  // Back ingredients toggle, manual edit & reset to automatic
   $('chkAutoBackIng').addEventListener('change', (e) => {
     state.recipe.autoBackIngredients = e.target.checked;
     if (!e.target.checked && !state.recipe.manualBackIngredients.trim()) {
-      state.recipe.manualBackIngredients = getBackIngredientsList({ ...state.recipe, autoBackIngredients: true })
-        .map((i) => (i.divider ? '---' : i.name))
-        .join('\n');
+      state.recipe.manualBackIngredients = getAutoBackIngredientsText(state.recipe);
       $('inputManualBackIng').value = state.recipe.manualBackIngredients;
     }
     renderPreview();
@@ -381,6 +379,22 @@ function wireEvents() {
   $('inputManualBackIng').addEventListener('input', (e) => {
     state.recipe.manualBackIngredients = e.target.value;
     renderPreview();
+  });
+
+  $('btnResetBackIng')?.addEventListener('click', () => {
+    state.recipe.autoBackIngredients = true;
+    state.recipe.manualBackIngredients = '';
+    $('chkAutoBackIng').checked = true;
+    $('inputManualBackIng').value = '';
+    renderPreview();
+    showToast('Zutatenliste wieder auf «Automatisch» zurückgesetzt');
+  });
+
+  $('btnReloadBackIngFromFront')?.addEventListener('click', () => {
+    state.recipe.manualBackIngredients = getAutoBackIngredientsText(state.recipe);
+    $('inputManualBackIng').value = state.recipe.manualBackIngredients;
+    renderPreview();
+    showToast('Zutatenliste auf Stand «Automatisch» geladen');
   });
 
   // Steps add
@@ -607,8 +621,42 @@ function wireEvents() {
     });
   }
 
-  // Export dialog (Markdown + 300 DPI PNG)
-  $('btnOpenExport').addEventListener('click', () => $('exportDialog').showModal());
+  // Export dialog (Bulk Repo ZIP, Markdown & 300 DPI PNG)
+  const refreshZipExportSummary = () => {
+    const summaryEl = $('zipExportSummary');
+    if (!summaryEl) return;
+    const includeRepo = $('chkZipIncludeRepo')?.checked !== false;
+    const list = getBulkExportRecipes({ includeRepo });
+    const withPhoto = list.filter(({ card }) => Boolean((card?.image || '').trim())).length;
+    summaryEl.textContent = `${list.length} Rezept${list.length === 1 ? '' : 'e'} (${withPhoto} mit Bild) + recipes/index.json`;
+  };
+
+  const runZipExport = async (btn, includeRepo) => {
+    if (!btn || btn.disabled) return;
+    const labelEl = btn.querySelector('span') || btn;
+    const origText = labelEl.textContent;
+    btn.disabled = true;
+    labelEl.textContent = 'Erstelle ZIP…';
+    try {
+      await exportRecipesZip({ includeRepo });
+    } finally {
+      btn.disabled = false;
+      labelEl.textContent = origText;
+    }
+  };
+
+  $('btnOpenExport').addEventListener('click', () => {
+    refreshZipExportSummary();
+    $('exportDialog').showModal();
+  });
+  $('chkZipIncludeRepo')?.addEventListener('change', refreshZipExportSummary);
+  $('btnDownloadZipAll')?.addEventListener('click', () => {
+    const includeRepo = $('chkZipIncludeRepo')?.checked !== false;
+    runZipExport($('btnDownloadZipAll'), includeRepo);
+  });
+  $('btnRecipesExportZip')?.addEventListener('click', () => {
+    runZipExport($('btnRecipesExportZip'), true);
+  });
   $('btnDownloadMd').addEventListener('click', () => downloadMarkdownFile(false));
   $('btnDownloadMdAndImg').addEventListener('click', () => downloadMarkdownFile(true));
   $('btnCopyMd').addEventListener('click', () => copyText(recipeToMarkdown(state.recipe), 'Markdown kopiert!'));

@@ -1,11 +1,14 @@
 // ================= MARKDOWN EXPORT / IMPORT, RAW TEXT PARSER & REPO LOADER =================
 import { state, createBlankRecipe, slugify, showToast, triggerDownload } from './state.js';
 import { parseIngredientLine, extractRecipeFromHtml } from './parser.js';
+import { createZipBlob } from './zip.js';
 
 export function recipeToMarkdown(recipe, options = {}) {
-  const slug = slugify(recipe.title);
-  let imgField = (recipe.image || '').trim();
-  if (imgField.startsWith('data:image/')) {
+  const slug = options.slug || slugify(recipe.title);
+  let imgField = options.imageOverride !== undefined
+    ? String(options.imageOverride || '').trim()
+    : (recipe.image || '').trim();
+  if (options.imageOverride === undefined && imgField.startsWith('data:image/')) {
     imgField = options.embedDataUri ? imgField : `recipes/images/${slug}.jpg`;
   }
   const escYaml = (v) => {
@@ -310,3 +313,252 @@ export function downloadMarkdownFile(withImage = false) {
     showToast(`${slug}.md heruntergeladen`);
   }
 }
+
+function getRepoSlug(card) {
+  if (card?.sourceFile) {
+    const base = String(card.sourceFile).split('/').pop().replace(/\.md$/i, '');
+    if (base) return slugify(base);
+  }
+  return slugify(card?.title);
+}
+
+/**
+ * Returns the deduplicated list of recipes to include in a bulk repo ZIP export.
+ * Local cards take precedence over repo cards with the same id or slug.
+ */
+export function getBulkExportRecipes({ includeRepo = true } = {}) {
+  const result = [];
+  const localIds = new Set();
+  const localSlugs = new Set();
+
+  for (const card of state.collection || []) {
+    if (!card) continue;
+    result.push({ card, preferredSlug: slugify(card.title), source: 'local' });
+    if (card.id) localIds.add(card.id);
+    localSlugs.add(slugify(card.title));
+  }
+
+  if (includeRepo) {
+    for (const card of state.repoRecipes || []) {
+      if (!card) continue;
+      const slug = getRepoSlug(card);
+      if ((card.id && localIds.has(card.id)) || localSlugs.has(slug)) continue;
+      result.push({ card, preferredSlug: slug, source: 'repo' });
+    }
+  }
+
+  if (!result.length && state.recipe) {
+    result.push({ card: state.recipe, preferredSlug: slugify(state.recipe.title), source: 'current' });
+  }
+
+  return result;
+}
+
+function extFromMime(mime) {
+  const m = String(mime || '').toLowerCase();
+  if (m.includes('png')) return 'png';
+  if (m.includes('webp')) return 'webp';
+  if (m.includes('gif')) return 'gif';
+  if (m.includes('avif')) return 'avif';
+  return 'jpg';
+}
+
+function extFromUrl(url) {
+  const clean = String(url || '').split(/[?#]/)[0];
+  const m = clean.match(/\.(jpe?g|png|webp|gif|avif)$/i);
+  if (!m) return 'jpg';
+  const ext = m[1].toLowerCase();
+  return ext === 'jpeg' ? 'jpg' : ext;
+}
+
+function decodeDataUriImage(dataUri) {
+  const match = String(dataUri || '').match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/s);
+  if (!match) return null;
+  const mime = match[1];
+  const binStr = atob(match[2].replace(/\s+/g, ''));
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+  return { bytes, ext: extFromMime(mime) };
+}
+
+function imageBytesViaCanvas(src, isExternal) {
+  return new Promise((resolve) => {
+    const imgEl = new Image();
+    if (isExternal) {
+      imgEl.crossOrigin = 'anonymous';
+      imgEl.referrerPolicy = 'no-referrer';
+    }
+    imgEl.onload = () => {
+      try {
+        const w = imgEl.naturalWidth;
+        const h = imgEl.naturalHeight;
+        if (!w || !h) { resolve(null); return; }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(imgEl, 0, 0, w, h);
+        c.toBlob(async (blob) => {
+          if (!blob) { resolve(null); return; }
+          try {
+            const buf = await blob.arrayBuffer();
+            resolve({ bytes: new Uint8Array(buf), ext: 'jpg' });
+          } catch (_) {
+            resolve(null);
+          }
+        }, 'image/jpeg', 0.92);
+      } catch (_) {
+        resolve(null);
+      }
+    };
+    imgEl.onerror = () => resolve(null);
+    imgEl.src = src;
+  });
+}
+
+async function resolveImageForZip(imageVal, slug, existingImagePaths) {
+  const img = String(imageVal || '').trim();
+  if (!img) return { imageField: '', entry: null, externalFallback: false };
+
+  if (img.startsWith('data:image/')) {
+    try {
+      const decoded = decodeDataUriImage(img);
+      if (decoded && decoded.bytes.length) {
+        const path = pickUniquePath(`recipes/images/${slug}.${decoded.ext}`, existingImagePaths);
+        return { imageField: path, entry: { path, data: decoded.bytes }, externalFallback: false };
+      }
+    } catch (_) {}
+    return { imageField: '', entry: null, externalFallback: false };
+  }
+
+  const isExternal = /^https?:\/\//i.test(img);
+  const isCleanRepoPath = /^recipes\/images\/[a-zA-Z0-9._-]+$/.test(img);
+
+  if (isCleanRepoPath && existingImagePaths.has(img)) {
+    return { imageField: img, entry: null, externalFallback: false };
+  }
+
+  let bytes = null;
+  let ext = extFromUrl(img);
+
+  // 1. Try direct fetch (preserves exact original file bytes without re-encoding)
+  try {
+    const fetchOpts = isExternal
+      ? { referrerPolicy: 'no-referrer' }
+      : { cache: 'default' };
+    const res = await fetch(img, fetchOpts);
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      if (buf.byteLength > 0) {
+        bytes = new Uint8Array(buf);
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.startsWith('image/')) ext = extFromMime(contentType);
+      }
+    }
+  } catch (_) {}
+
+  // 2. Fallback via Image + Canvas (handles browser-cached images when fetch is blocked)
+  if (!bytes) {
+    const viaCanvas = await imageBytesViaCanvas(img, isExternal);
+    if (viaCanvas && viaCanvas.bytes.length) {
+      bytes = viaCanvas.bytes;
+      ext = viaCanvas.ext;
+    }
+  }
+
+  if (bytes && bytes.length) {
+    const targetPath = isCleanRepoPath
+      ? img
+      : pickUniquePath(`recipes/images/${slug}.${ext}`, existingImagePaths);
+    existingImagePaths.add(targetPath);
+    return { imageField: targetPath, entry: { path: targetPath, data: bytes }, externalFallback: false };
+  }
+
+  // External URL blocked by CORS or offline: preserve URL in Markdown frontmatter
+  return {
+    imageField: img,
+    entry: null,
+    externalFallback: isExternal
+  };
+}
+
+function pickUniquePath(preferredPath, usedSet) {
+  if (!usedSet.has(preferredPath)) {
+    usedSet.add(preferredPath);
+    return preferredPath;
+  }
+  const dot = preferredPath.lastIndexOf('.');
+  const base = dot > 0 ? preferredPath.slice(0, dot) : preferredPath;
+  const ext = dot > 0 ? preferredPath.slice(dot) : '';
+  let n = 2;
+  while (usedSet.has(`${base}-${n}${ext}`)) n += 1;
+  const candidate = `${base}-${n}${ext}`;
+  usedSet.add(candidate);
+  return candidate;
+}
+
+/**
+ * Exports all selected recipes (.md), their images (recipes/images/*), and an
+ * up-to-date recipes/index.json inside a single .zip ready to unzip & commit.
+ */
+export async function exportRecipesZip({ includeRepo = true } = {}) {
+  const items = getBulkExportRecipes({ includeRepo });
+  if (!items.length) {
+    showToast('Keine Rezepte zum Exportieren vorhanden');
+    return;
+  }
+
+  const entries = [];
+  const usedMdPaths = new Set();
+  const usedImagePaths = new Set();
+  const indexPaths = new Set();
+  let imageCount = 0;
+  let externalFallbackCount = 0;
+
+  // Always preserve existing repo recipe paths in recipes/index.json so unzipping never drops them
+  for (const repoCard of state.repoRecipes || []) {
+    const repoPath = repoCard?.sourceFile
+      ? String(repoCard.sourceFile).replace(/^\/+/, '')
+      : `recipes/${getRepoSlug(repoCard)}.md`;
+    if (repoPath.endsWith('.md')) indexPaths.add(repoPath);
+  }
+
+  for (const { card, preferredSlug } of items) {
+    const mdPath = pickUniquePath(`recipes/${preferredSlug}.md`, usedMdPaths);
+    const actualSlug = mdPath.slice('recipes/'.length, -'.md'.length);
+
+    const imgRes = await resolveImageForZip(card.image, actualSlug, usedImagePaths);
+    if (imgRes.entry) {
+      entries.push(imgRes.entry);
+      imageCount += 1;
+    }
+    if (imgRes.externalFallback) {
+      externalFallbackCount += 1;
+    }
+
+    const mdContent = recipeToMarkdown(card, {
+      slug: actualSlug,
+      imageOverride: imgRes.imageField
+    });
+    entries.push({ path: mdPath, data: mdContent });
+    indexPaths.add(mdPath);
+  }
+
+  const sortedIndex = [...indexPaths].sort((a, b) => a.localeCompare(b, 'de'));
+  entries.push({
+    path: 'recipes/index.json',
+    data: JSON.stringify(sortedIndex, null, 2) + '\n'
+  });
+
+  const blob = createZipBlob(entries);
+  const url = URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().slice(0, 10);
+  triggerDownload(url, `rezeptkarten-repo-${stamp}.zip`);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+  let msg = `ZIP erstellt: ${items.length} Rezept${items.length === 1 ? '' : 'e'}, ${imageCount} Bild${imageCount === 1 ? '' : 'er'} + index.json`;
+  if (externalFallbackCount > 0) {
+    msg += ` (${externalFallbackCount} externes Bild als URL)`;
+  }
+  showToast(msg);
+}
+

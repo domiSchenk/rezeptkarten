@@ -3,6 +3,16 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.9.1',
+    kind: 'Patch',
+    title: 'Massen-Export als Repo-ZIP, Bookmarklet zuerst & Rückseiten-Reset',
+    changes: [
+      'Neuer Massen-Export als .zip (im Export- und Rezepte-Dialog): packt alle Rezepte als recipes/*.md, die dazugehörigen Bilder unter recipes/images/ sowie eine aktualisierte recipes/index.json direkt commit-fertig in ein Archiv.',
+      'Im Import-Dialog wird jetzt das «1-Klick Bookmarklet» direkt als erster Tab angezeigt und aktiv hervorgehoben.',
+      'Zutatenliste auf der Rückseite: neue Reset-Buttons («Auf automatisch zurücksetzen» sowie «Stand Automatisch laden» im manuellen Textfeld), um manuelle Änderungen mit einem Klick wieder auf den aktuellen Vorderseiten-Stand zurückzusetzen.'
+    ]
+  },
+  {
     version: 'v1.9.0',
     kind: 'Minor',
     title: 'Kompakteres Header-Menü, Rezepte-Dialog & synchronisierte Tabs',
