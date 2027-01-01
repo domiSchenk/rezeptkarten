@@ -121,6 +121,7 @@ export function createDefaultPrinterCalibration() {
 
 export const state = {
   recipe: createDefaultRecipe(),
+  importedFromUrl: false,
   collection: [],
   repoRecipes: [],
   printSlots: ['current', 'current', 'current', 'current'],
@@ -132,6 +133,24 @@ export const state = {
     printerCalibration: createDefaultPrinterCalibration()
   }
 };
+
+/**
+ * Resets recipe import query parameters / hash in the browser URL bar
+ * without reloading the page.
+ */
+export function clearRecipeUrl() {
+  state.importedFromUrl = false;
+  try {
+    const url = new URL(window.location.href);
+    if (!url.search && !url.hash) return false;
+    url.search = '';
+    url.hash = '';
+    window.history.replaceState(window.history.state, '', url.toString());
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
 
 export function loadStorage() {
   try {

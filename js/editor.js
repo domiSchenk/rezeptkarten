@@ -1,5 +1,5 @@
 // ================= EDITOR FORMS, COLLECTION LISTS & TOUCH PHOTO CONTROLLER =================
-import { $, state, clone, saveStorage, showToast } from './state.js';
+import { $, state, clone, saveStorage, showToast, clearRecipeUrl } from './state.js';
 import { upgradeRecipeImageUrl } from './parser.js';
 import {
   parseCountNumber,
@@ -280,6 +280,7 @@ export function renderRepoRecipes() {
     btnLoad.textContent = 'Öffnen';
     btnLoad.addEventListener('click', () => {
       state.recipe = clone(card);
+      clearRecipeUrl();
       syncFormFromRecipe();
       showToast(`«${card.title}» aus Repo geladen`);
     });
@@ -340,6 +341,7 @@ export function renderCollection() {
     btnLoad.textContent = 'Öffnen';
     btnLoad.addEventListener('click', () => {
       state.recipe = clone(card);
+      clearRecipeUrl();
       syncFormFromRecipe();
       showToast(`«${card.title}» geladen`);
     });
@@ -355,6 +357,7 @@ export function renderCollection() {
       copy.title = (copy.title || 'Rezept') + ' (Kopie)';
       state.collection.splice(idx + 1, 0, copy);
       state.recipe = clone(copy);
+      clearRecipeUrl();
       saveStorage();
       syncFormFromRecipe();
       showToast('Karte dupliziert');
@@ -385,6 +388,9 @@ export function saveCurrentToCollection(notify = true) {
     state.collection[idx] = copy;
   } else {
     state.collection.unshift(copy);
+  }
+  if (state.importedFromUrl) {
+    clearRecipeUrl();
   }
   saveStorage();
   renderCollection();

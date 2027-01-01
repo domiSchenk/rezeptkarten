@@ -1,6 +1,6 @@
 // ================= APP ENTRY POINT, EVENT WIRING & BOOT =================
 import {
-  $, state, clone, createBlankRecipe,
+  $, state, clone, createBlankRecipe, clearRecipeUrl,
   loadStorage, saveStorage, showToast, triggerDownload, copyText
 } from './state.js';
 import {
@@ -228,6 +228,7 @@ function wireEvents() {
   // New / Save card
   $('btnNewCard').addEventListener('click', () => {
     state.recipe = createBlankRecipe();
+    clearRecipeUrl();
     syncFormFromRecipe();
     showToast('Neues Rezept erstellt');
   });
@@ -243,6 +244,7 @@ function wireEvents() {
     const reader = new FileReader();
     reader.onload = () => {
       state.recipe = parseMarkdownRecipe(String(reader.result || ''), file.name);
+      clearRecipeUrl();
       syncFormFromRecipe();
       showToast(`«${state.recipe.title}» aus ${file.name} geladen`);
     };
@@ -270,6 +272,7 @@ function wireEvents() {
         if (Array.isArray(arr) && arr.length) {
           state.collection = arr;
           state.recipe = clone(arr[0]);
+          clearRecipeUrl();
           saveStorage();
           syncFormFromRecipe();
           showToast(`${arr.length} Karten geladen`);
@@ -354,6 +357,7 @@ function wireEvents() {
       return;
     }
     state.recipe = parsed;
+    clearRecipeUrl();
     syncFormFromRecipe();
     $('importDialog').close();
     showToast(`«${parsed.title}» aus Query-Link geladen!`);
@@ -363,6 +367,7 @@ function wireEvents() {
     const raw = $('inputRawPaste').value.trim();
     if (!raw) { showToast('Bitte zuerst Text, Markdown oder HTML einfügen'); return; }
     state.recipe = parseRawRecipeText(raw);
+    clearRecipeUrl();
     syncFormFromRecipe();
     $('importDialog').close();
     showToast(`«${state.recipe.title}» übernommen!`);
@@ -454,6 +459,7 @@ loadStorage();
 const fromUrl = parseRecipeFromSearchOrHash(window.location.search) || parseRecipeFromSearchOrHash(window.location.hash);
 if (fromUrl) {
   state.recipe = fromUrl;
+  state.importedFromUrl = true;
   setTimeout(() => showToast(`«${fromUrl.title}» aus URL-Parametern geladen`), 300);
 }
 

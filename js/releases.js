@@ -3,6 +3,15 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.8.6',
+    kind: 'Patch',
+    title: 'URL beim Laden eines Rezepts & nach Import-Speichern zurücksetzen',
+    changes: [
+      'Beim Laden/Öffnen eines Rezepts (Repo, lokale Sammlung, Duplizieren, Neues Rezept, .md-/JSON-Datei oder Modal-Import) werden vorhandene Import-Query-Parameter bzw. der URL-Hash automatisch aus der Adresszeile entfernt.',
+      'Auch beim Speichern eines per URL/Bookmarklet importierten Rezepts wird die URL auf die saubere App-Adresse zurückgesetzt, damit ein späterer Reload das gespeicherte oder neu geöffnete Rezept nicht überschreibt.'
+    ]
+  },
+  {
     version: 'v1.8.5',
     kind: 'Patch',
     title: 'Weisser Fotorahmen auf Vorderseite an Rahmenstärke angepasst',
