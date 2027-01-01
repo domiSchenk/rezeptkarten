@@ -215,7 +215,11 @@ export function buildShareQueryUrl(recipe, baseUrl, options = {}) {
   if (!recipe.autoBackIngredients && recipe.manualBackIngredients.trim()) {
     params.set('backIngredients', recipe.manualBackIngredients.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).join(';'));
   }
-  const stepsSerialized = recipe.steps.map((s) => s.trim()).filter(Boolean).join('||');
+  const cleanedSteps = recipe.steps.map((s) => s.trim()).filter(Boolean);
+  let stepsSerialized = cleanedSteps.join('||');
+  if (cleanedSteps.length === 1 && cleanedSteps[0].includes('\n')) {
+    stepsSerialized += '||';
+  }
   if (stepsSerialized) params.set('steps', stepsSerialized);
   if (recipe.tip && recipe.tip.trim()) params.set('tip', recipe.tip.trim());
   // Include external http(s) URLs AND relative repo image paths (skip huge base64 data URIs)

@@ -3,6 +3,14 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.8.2',
+    kind: 'Patch',
+    title: 'Zeilenumbrüche in Zubereitungsschritten unterstützt',
+    changes: [
+      'Manuelle Zeilenumbrüche und Leerzeilen in den Zubereitungsschritten werden jetzt in der Live-Vorschau, beim Drucken, im 300-DPI-PNG-Export, im Markdown-Export/-Import sowie in geteilten Rezept-Links zuverlässig übernommen.'
+    ]
+  },
+  {
     version: 'v1.8.1',
     kind: 'Patch',
     title: 'Einkaufsliste vereinfacht (Rezeptauswahl · einzigartige Zutaten ohne Mengen)',

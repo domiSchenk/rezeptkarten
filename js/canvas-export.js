@@ -3,20 +3,33 @@ import { $, state, slugify, showToast, triggerDownload } from './state.js';
 import { getBackIngredientsList } from './parser.js';
 
 function wrapCanvasLines(ctx, text, maxWidth) {
-  const words = String(text || '').split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
+  const normalized = String(text || '').replace(/\r\n?/g, '\n').replace(/\n$/, '');
+  if (!normalized.trim()) return [];
+  const paragraphs = normalized.split('\n');
   const lines = [];
-  let current = words[0];
-  for (let i = 1; i < words.length; i++) {
-    const test = current + ' ' + words[i];
-    if (ctx.measureText(test).width <= maxWidth) {
-      current = test;
-    } else {
-      lines.push(current);
-      current = words[i];
+  for (const para of paragraphs) {
+    if (!para.trim()) {
+      lines.push('');
+      continue;
     }
+    const leading = para.match(/^[ \t]+/)?.[0] || '';
+    const words = para.slice(leading.length).split(/[ \t]+/).filter(Boolean);
+    if (!words.length) {
+      lines.push('');
+      continue;
+    }
+    let current = leading + words[0];
+    for (let i = 1; i < words.length; i++) {
+      const test = current + ' ' + words[i];
+      if (ctx.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
   }
-  lines.push(current);
   return lines;
 }
 

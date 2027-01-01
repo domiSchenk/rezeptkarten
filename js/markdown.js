@@ -45,7 +45,13 @@ export function recipeToMarkdown(recipe, options = {}) {
 
   lines.push('', '## Zubereitung');
   (recipe.steps || []).filter((s) => s && s.trim()).forEach((s, i) => {
-    lines.push(`${i + 1}. ${s.trim().replace(/\r?\n+/g, ' ')}`);
+    const stepLines = String(s).replace(/\r\n?/g, '\n').trim().split('\n');
+    const prefix = `${i + 1}. `;
+    const indent = ' '.repeat(prefix.length);
+    lines.push(`${prefix}${stepLines[0]}`);
+    for (let j = 1; j < stepLines.length; j++) {
+      lines.push(stepLines[j] ? `${indent}${stepLines[j]}` : '');
+    }
   });
 
   return lines.join('\n') + '\n';
@@ -84,27 +90,40 @@ export function parseMarkdownRecipe(mdText, sourceFile = '') {
 
   let section = '';
   const manualBack = [];
+  let pendingStepBlanks = 0;
+  let currentStepBaseIndent = 0;
+  let currentStepContentIndent = 3;
   for (const rawLine of body.split(/\r?\n/)) {
     const line = rawLine.trim();
-    if (!line) continue;
+    if (!line) {
+      if (section === 'steps' && out.steps.length) {
+        pendingStepBlanks += 1;
+      }
+      continue;
+    }
     if (/^#\s+/.test(line) && (!out.title || out.title === 'Neues Rezept')) {
       out.title = line.replace(/^#+\s+/, '').trim();
+      pendingStepBlanks = 0;
       continue;
     }
     if (/^##\s+zutaten\s*r[üu]ckseite/i.test(line)) {
       section = 'backIngredients';
+      pendingStepBlanks = 0;
       continue;
     }
     if (/^##\s+(zutaten|ingredients)/i.test(line)) {
       section = 'ingredients';
+      pendingStepBlanks = 0;
       continue;
     }
     if (/^##\s+(zubereitung|anleitung|steps|instructions)/i.test(line)) {
       section = 'steps';
+      pendingStepBlanks = 0;
       continue;
     }
     if (/^##\s+(tipp|tip)/i.test(line)) {
       section = 'tip';
+      pendingStepBlanks = 0;
       continue;
     }
 
@@ -118,7 +137,25 @@ export function parseMarkdownRecipe(mdText, sourceFile = '') {
       if (/^-{3,}$/.test(line)) manualBack.push('---');
       else manualBack.push(line.replace(/^[-*•]\s*/, '').trim());
     } else if (section === 'steps') {
-      out.steps.push(line.replace(/^\d+[.)]\s*/, '').replace(/^[-*•]\s*/, '').trim());
+      const expanded = rawLine.replace(/\t/g, '  ');
+      const leadingSpaces = expanded.match(/^ */)[0].length;
+      if (out.steps.length > 0 && leadingSpaces >= currentStepBaseIndent + 2) {
+        const stripCount = Math.min(leadingSpaces, currentStepContentIndent);
+        const contLine = expanded.slice(stripCount);
+        out.steps[out.steps.length - 1] += '\n'.repeat(pendingStepBlanks + 1) + contLine;
+      } else {
+        const markerMatch = expanded.match(/^( *)((?:\d+[.)]|[-*•])\s+)(.*)$/);
+        if (markerMatch) {
+          currentStepBaseIndent = markerMatch[1].length;
+          currentStepContentIndent = markerMatch[1].length + markerMatch[2].length;
+          out.steps.push(markerMatch[3].trim());
+        } else {
+          currentStepBaseIndent = leadingSpaces;
+          currentStepContentIndent = leadingSpaces + 2;
+          out.steps.push(line);
+        }
+      }
+      pendingStepBlanks = 0;
     } else if (section === 'tip') {
       out.tip = out.tip ? `${out.tip} ${line}` : line;
     }

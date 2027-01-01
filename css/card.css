@@ -394,10 +394,12 @@
 
 .step-text {
   margin: 0;
+  min-inline-size: 0;
   font-size: calc(2.02cqi * var(--back-steps-scale));
   line-height: 1.28;
   color: var(--card-ink);
   overflow-wrap: break-word;
+  white-space: pre-wrap;
 }
 
 /* Olive organic brushstroke Tipp banner matching reference */
