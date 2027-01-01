@@ -3,6 +3,14 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.8.5',
+    kind: 'Patch',
+    title: 'Weisser Fotorahmen auf Vorderseite an Rahmenstärke angepasst',
+    changes: [
+      'Der weisse Innenrahmen über dem Foto auf der Vorderseite hat jetzt exakt dieselbe Strichstärke (0.28 cqi) wie der beige Kartenrahmen rechts und auf der Rückseite – für einen nahtlosen Übergang in Vorschau, Druck und 300-DPI-PNG-Export.'
+    ]
+  },
+  {
     version: 'v1.8.4',
     kind: 'Patch',
     title: 'Höherer Druckkontrast für Rahmen, Linien, Punkte & Zutaten-Box',

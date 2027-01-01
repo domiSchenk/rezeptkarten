@@ -103,8 +103,8 @@ export async function renderFrontCanvas300Dpi(recipe, settings) {
   // Editorial inset frame
   if (settings.showFrame !== false) {
     const inset = 2.1 * cqi;
-    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-    ctx.lineWidth = 0.22 * cqi;
+    ctx.strokeStyle = 'rgba(255,255,255,0.94)';
+    ctx.lineWidth = 0.28 * cqi;
     ctx.beginPath();
     ctx.moveTo(photoW, inset);
     ctx.lineTo(inset, inset);
