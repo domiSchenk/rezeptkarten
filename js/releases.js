@@ -3,6 +3,16 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.9.0',
+    kind: 'Minor',
+    title: 'Kompakteres Header-Menü, Rezepte-Dialog & synchronisierte Tabs',
+    changes: [
+      '«Rezepte» (Repo-Rezepte & lokale Karten inkl. Suche, .md-Import & JSON-Backup) aus dem Editor in ein eigenes Modal im Header-Menü verschoben.',
+      'Header platzsparend auf eine Zeile verschlankt: «Neues Rezept», «Import / AI-Link», «Teilen» und «Export (.md / PNG)» sind sauber im «Mehr»-Popover gebündelt (mobil weiterhin direkt im Hamburger-Menü).',
+      'Vorschau-Ansicht und Editor-Tabs («Vorderseite» / «Rückseite») sind jetzt bidirektional synchronisiert – nur bei «Beide Seiten» bleibt der Sync pausiert.'
+    ]
+  },
+  {
     version: 'v1.8.6',
     kind: 'Patch',
     title: 'URL beim Laden eines Rezepts & nach Import-Speichern zurücksetzen',

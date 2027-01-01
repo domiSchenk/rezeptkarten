@@ -178,8 +178,15 @@ export function renderStepsEditor() {
 }
 
 export function updateCollectionCountBadge() {
-  const total = state.repoRecipes.length + state.collection.length;
-  $('collectionCount').textContent = String(total);
+  const repoCount = state.repoRecipes.length;
+  const localCount = state.collection.length;
+  const total = repoCount + localCount;
+  const countEl = $('collectionCount');
+  if (countEl) countEl.textContent = String(total);
+  const summaryEl = $('recipesSummary');
+  if (summaryEl) {
+    summaryEl.textContent = `${repoCount} Repo-Rezept${repoCount === 1 ? '' : 'e'} · ${localCount} lokale Karte${localCount === 1 ? '' : 'n'}`;
+  }
   populateReusePhotoSelect();
 }
 
@@ -282,6 +289,7 @@ export function renderRepoRecipes() {
       state.recipe = clone(card);
       clearRecipeUrl();
       syncFormFromRecipe();
+      $('recipesDialog')?.close();
       showToast(`«${card.title}» aus Repo geladen`);
     });
 
@@ -343,6 +351,7 @@ export function renderCollection() {
       state.recipe = clone(card);
       clearRecipeUrl();
       syncFormFromRecipe();
+      $('recipesDialog')?.close();
       showToast(`«${card.title}» geladen`);
     });
 
@@ -360,6 +369,7 @@ export function renderCollection() {
       clearRecipeUrl();
       saveStorage();
       syncFormFromRecipe();
+      $('recipesDialog')?.close();
       showToast('Karte dupliziert');
     });
 

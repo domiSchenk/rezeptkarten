@@ -49,6 +49,18 @@ function initDialogFallbacks() {
   });
 }
 
+function syncTopbarHeight() {
+  const topbar = $('appTopbar');
+  if (!topbar) return;
+  const update = () => {
+    document.documentElement.style.setProperty('--topbar-height', `${Math.ceil(topbar.offsetHeight)}px`);
+  };
+  update();
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(update).observe(topbar);
+  }
+}
+
 function wireMobileMenu() {
   const btnMobileMenu = $('btnMobileMenu');
   const topbarActions = $('topbarActions');
@@ -74,6 +86,7 @@ function wireMobileMenu() {
     mobileMenuBackdrop.addEventListener('click', () => setMobileMenuOpen(false));
   }
   topbarActions.querySelectorAll('button').forEach((b) => {
+    if (b.id === 'btnMoreMenu') return;
     b.addEventListener('click', () => setMobileMenuOpen(false));
   });
   document.addEventListener('keydown', (e) => {
@@ -88,6 +101,109 @@ function wireMobileMenu() {
   }, { passive: false });
 }
 
+function wireMoreMenu() {
+  const trigger = $('btnMoreMenu');
+  const popover = $('moreMenuPopover');
+  if (!trigger || !popover) return;
+
+  const mobileMq = window.matchMedia('(max-width: 820px)');
+  const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+  const supportsAnchor = typeof CSS !== 'undefined' && CSS.supports('position-area', 'block-end');
+
+  const positionFallback = () => {
+    if (mobileMq.matches || supportsAnchor) return;
+    const rect = trigger.getBoundingClientRect();
+    const popRect = popover.getBoundingClientRect();
+    const margin = 8;
+    const gap = 6;
+    let top = rect.bottom + gap;
+    if (top + popRect.height > window.innerHeight - margin) {
+      top = Math.max(margin, rect.top - popRect.height - gap);
+    }
+    let left = rect.right - popRect.width;
+    left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+    popover.style.top = `${Math.round(top)}px`;
+    popover.style.left = `${Math.round(left)}px`;
+  };
+
+  const closeMenu = () => {
+    if (supportsPopover) {
+      if (popover.hasAttribute('popover') && popover.matches(':popover-open')) {
+        popover.hidePopover();
+      }
+    } else if (popover.classList.contains('is-open')) {
+      popover.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  };
+
+  const syncPopoverMode = () => {
+    if (mobileMq.matches) {
+      closeMenu();
+      popover.removeAttribute('popover');
+      popover.style.top = '';
+      popover.style.left = '';
+      trigger.setAttribute('aria-expanded', 'false');
+    } else {
+      if (!popover.hasAttribute('popover')) {
+        popover.setAttribute('popover', 'auto');
+      }
+    }
+  };
+
+  syncPopoverMode();
+  if (typeof mobileMq.addEventListener === 'function') {
+    mobileMq.addEventListener('change', syncPopoverMode);
+  } else if (typeof mobileMq.addListener === 'function') {
+    mobileMq.addListener(syncPopoverMode);
+  }
+
+  if (supportsPopover) {
+    popover.addEventListener('toggle', (e) => {
+      const open = e.newState === 'open';
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open && !supportsAnchor) {
+        requestAnimationFrame(positionFallback);
+      }
+    });
+  } else {
+    trigger.addEventListener('click', (e) => {
+      if (mobileMq.matches) return;
+      e.stopPropagation();
+      const willOpen = !popover.classList.contains('is-open');
+      popover.classList.toggle('is-open', willOpen);
+      trigger.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) requestAnimationFrame(positionFallback);
+    });
+    document.addEventListener('click', (e) => {
+      if (popover.classList.contains('is-open') && !popover.contains(e.target) && e.target !== trigger) {
+        closeMenu();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && popover.classList.contains('is-open')) {
+        closeMenu();
+        trigger.focus();
+      }
+    });
+  }
+
+  popover.querySelectorAll('button').forEach((item) => {
+    item.addEventListener('click', () => {
+      closeMenu();
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (!supportsAnchor && !mobileMq.matches) {
+      const isOpen = supportsPopover
+        ? (popover.hasAttribute('popover') && popover.matches(':popover-open'))
+        : popover.classList.contains('is-open');
+      if (isOpen) positionFallback();
+    }
+  });
+}
+
 async function loadRepoRecipes(notify = false) {
   const loaded = await fetchRepoRecipes();
   state.repoRecipes = loaded;
@@ -96,46 +212,97 @@ async function loadRepoRecipes(notify = false) {
   if (notify) showToast(`${loaded.length} Repo-Rezept${loaded.length === 1 ? '' : 'e'} geladen`);
 }
 
+const EDITOR_TABS = [
+  { key: 'front', btn: 'tabBtnFront', panel: 'panelFront' },
+  { key: 'back', btn: 'tabBtnBack', panel: 'panelBack' }
+];
+
+function setEditorTab(tabKey, { syncPreview = true, focusTab = false } = {}) {
+  const normalized = tabKey === 'back' ? 'back' : 'front';
+  EDITOR_TABS.forEach((t) => {
+    const active = t.key === normalized;
+    const btnEl = $(t.btn);
+    if (btnEl) {
+      btnEl.setAttribute('aria-selected', String(active));
+      btnEl.tabIndex = active ? 0 : -1;
+      if (active && focusTab) btnEl.focus();
+    }
+    const panelEl = $(t.panel);
+    if (panelEl) panelEl.hidden = !active;
+  });
+
+  // Keep preview in sync whenever not showing both sides simultaneously
+  if (syncPreview && state.settings.view !== 'both' && state.settings.view !== normalized) {
+    setPreviewView(normalized, { syncEditor: false, persist: true });
+  }
+}
+
+function setPreviewView(view, { syncEditor = true, persist = true } = {}) {
+  const normalized = (view === 'front' || view === 'back') ? view : 'both';
+  state.settings.view = normalized;
+  document.querySelectorAll('[data-view]').forEach((b) =>
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === normalized))
+  );
+  $('slotFront').hidden = normalized === 'back';
+  $('slotBack').hidden = normalized === 'front';
+
+  if (syncEditor && normalized !== 'both') {
+    setEditorTab(normalized, { syncPreview: false });
+  }
+
+  if (persist) saveStorage();
+  requestAnimationFrame(() => computeCardScale($('frontCard'), $('backCard'), state.settings.density));
+}
+
 function wireEvents() {
   initDialogFallbacks();
+  syncTopbarHeight();
   wireMobileMenu();
+  wireMoreMenu();
   wireServingsControls();
   wirePhotoInteractions();
   initBeforePrintFallback();
   initShoppingList();
+
+  $('btnOpenRecipes')?.addEventListener('click', () => {
+    renderRepoRecipes();
+    renderCollection();
+    $('recipesDialog')?.showModal();
+  });
 
   $('inputCollectionSearch')?.addEventListener('input', () => {
     renderRepoRecipes();
     renderCollection();
   });
 
-  // View mode switcher
+  // View mode switcher (syncs editor tab unless "Beide Seiten" is selected)
   document.querySelectorAll('[data-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const view = btn.getAttribute('data-view');
-      state.settings.view = view;
-      document.querySelectorAll('[data-view]').forEach((b) =>
-        b.setAttribute('aria-pressed', String(b === btn))
-      );
-      $('slotFront').hidden = view === 'back';
-      $('slotBack').hidden = view === 'front';
-      saveStorage();
-      requestAnimationFrame(() => computeCardScale($('frontCard'), $('backCard'), state.settings.density));
+      setPreviewView(view, { syncEditor: view !== 'both', persist: true });
     });
   });
 
-  // Editor tabs
-  const tabs = [
-    { btn: 'tabBtnFront', panel: 'panelFront' },
-    { btn: 'tabBtnBack', panel: 'panelBack' },
-    { btn: 'tabBtnCollection', panel: 'panelCollection' }
-  ];
-  tabs.forEach(({ btn, panel }) => {
-    $(btn).addEventListener('click', () => {
-      tabs.forEach((t) => {
-        $(t.btn).setAttribute('aria-selected', String(t.btn === btn));
-        $(t.panel).hidden = t.panel !== panel;
-      });
+  // Editor tabs (syncs preview side unless "Beide Seiten" is active)
+  EDITOR_TABS.forEach(({ key, btn }, idx) => {
+    const btnEl = $(btn);
+    if (!btnEl) return;
+    btnEl.addEventListener('click', () => {
+      setEditorTab(key, { syncPreview: state.settings.view !== 'both' });
+    });
+    btnEl.addEventListener('keydown', (e) => {
+      let nextIdx = null;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % EDITOR_TABS.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + EDITOR_TABS.length) % EDITOR_TABS.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = EDITOR_TABS.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        setEditorTab(EDITOR_TABS[nextIdx].key, {
+          syncPreview: state.settings.view !== 'both',
+          focusTab: true
+        });
+      }
     });
   });
 
@@ -226,12 +393,15 @@ function wireEvents() {
   });
 
   // New / Save card
-  $('btnNewCard').addEventListener('click', () => {
+  const startNewRecipe = () => {
     state.recipe = createBlankRecipe();
     clearRecipeUrl();
     syncFormFromRecipe();
+    $('recipesDialog')?.close();
     showToast('Neues Rezept erstellt');
-  });
+  };
+  $('btnNewCard').addEventListener('click', startNewRecipe);
+  $('btnNewCardFromDialog')?.addEventListener('click', startNewRecipe);
 
   $('btnSaveCard').addEventListener('click', () => saveCurrentToCollection(true));
 
@@ -246,6 +416,7 @@ function wireEvents() {
       state.recipe = parseMarkdownRecipe(String(reader.result || ''), file.name);
       clearRecipeUrl();
       syncFormFromRecipe();
+      $('recipesDialog')?.close();
       showToast(`«${state.recipe.title}» aus ${file.name} geladen`);
     };
     reader.readAsText(file);
@@ -275,6 +446,7 @@ function wireEvents() {
           clearRecipeUrl();
           saveStorage();
           syncFormFromRecipe();
+          $('recipesDialog')?.close();
           showToast(`${arr.length} Karten geladen`);
         }
       } catch (_) {
@@ -449,6 +621,7 @@ function wireEvents() {
     computeCardScale($('frontCard'), $('backCard'), state.settings.density);
   });
   ro.observe($('frontCard'));
+  ro.observe($('backCard'));
 }
 
 // ================= BOOT =================
@@ -466,4 +639,8 @@ if (fromUrl) {
 wireEvents();
 initUpdater(wasRefreshed);
 syncFormFromRecipe();
+setPreviewView(state.settings.view || 'both', {
+  syncEditor: state.settings.view !== 'both',
+  persist: false
+});
 loadRepoRecipes(false);

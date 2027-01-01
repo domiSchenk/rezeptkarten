@@ -9,7 +9,7 @@ Live-App: **https://domischenk.github.io/rezeptkarten/**
 - **Rückseite (120 × 80 mm):** Cleanes Layout ohne Rezepttitel – links die Zutatenliste **ohne Mengenangaben** (automatisch von der Vorderseite synchronisiert oder manuell anpassbar), rechts die nummerierte Zubereitung und das optionale Tipp-Banner.
 - **Markdown-Rezepte im Repo (`recipes/*.md`):**
   - Exportiere jedes Rezept über **«Export (.md / PNG)»** als Markdown-Datei (`.md`, optional inkl. `.jpg`-Foto).
-  - Lege die `.md`-Datei im Ordner `recipes/` (und das Bild unter `recipes/images/`) ab und pushe ins Repo – die App lädt neue `.md`-Rezepte automatisch unter **«3. Rezepte»** und im Druckdialog!
+  - Lege die `.md`-Datei im Ordner `recipes/` (und das Bild unter `recipes/images/`) ab und pushe ins Repo – die App lädt neue `.md`-Rezepte automatisch unter **«Rezepte»** im Header-Menü und im Druckdialog!
 - **Druck & Export:**
   - **300 DPI PNG** (`1417 × 945 px`) für Vorder- & Rückseite
   - **Drucken / PDF:** Einzelkarte 12 × 8 cm (2 Seiten), A4 Hochformat (Vorder- & Rückseite auf 1 Blatt), **A4 Hochformat 1×3 Duplexdruck (3 wählbare Rezepte)**, **A4 Querformat 2×2 Duplexdruck (4 wählbare Rezepte)** sowie ein **toner-/tintensparender 4-Karten-Duplex-Testdruck (nur Umrisse mit Zahlen 1–4)** mit Live-Reihenfolge-Vorschau und Schnittmarken.

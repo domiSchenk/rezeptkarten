@@ -10,38 +10,38 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1.8.6">
-  <link rel="stylesheet" href="css/card.css?v=1.8.6">
-  <link rel="stylesheet" href="css/print.css?v=1.8.6">
+  <link rel="stylesheet" href="css/styles.css?v=1.9.0">
+  <link rel="stylesheet" href="css/card.css?v=1.9.0">
+  <link rel="stylesheet" href="css/print.css?v=1.9.0">
   <style id="dynamicPageStyle"></style>
   <script type="importmap">
     {
       "imports": {
-        "./js/state.js": "./js/state.js?v=1.8.6",
-        "./js/parser.js": "./js/parser.js?v=1.8.6",
-        "./js/markdown.js": "./js/markdown.js?v=1.8.6",
-        "./js/scaler.js": "./js/scaler.js?v=1.8.6",
-        "./js/card-renderer.js": "./js/card-renderer.js?v=1.8.6",
-        "./js/canvas-export.js": "./js/canvas-export.js?v=1.8.6",
-        "./js/print.js": "./js/print.js?v=1.8.6",
-        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.8.6",
-        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.8.6",
-        "./js/releases.js": "./js/releases.js?v=1.8.6",
-        "./js/editor.js": "./js/editor.js?v=1.8.6",
-        "./js/updater.js": "./js/updater.js?v=1.8.6",
-        "./js/shopping-list.js": "./js/shopping-list.js?v=1.8.6"
+        "./js/state.js": "./js/state.js?v=1.9.0",
+        "./js/parser.js": "./js/parser.js?v=1.9.0",
+        "./js/markdown.js": "./js/markdown.js?v=1.9.0",
+        "./js/scaler.js": "./js/scaler.js?v=1.9.0",
+        "./js/card-renderer.js": "./js/card-renderer.js?v=1.9.0",
+        "./js/canvas-export.js": "./js/canvas-export.js?v=1.9.0",
+        "./js/print.js": "./js/print.js?v=1.9.0",
+        "./js/printer-wizard.js": "./js/printer-wizard.js?v=1.9.0",
+        "./js/bookmarklet.js": "./js/bookmarklet.js?v=1.9.0",
+        "./js/releases.js": "./js/releases.js?v=1.9.0",
+        "./js/editor.js": "./js/editor.js?v=1.9.0",
+        "./js/updater.js": "./js/updater.js?v=1.9.0",
+        "./js/shopping-list.js": "./js/shopping-list.js?v=1.9.0"
       }
     }
   </script>
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar" id="appTopbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"></div>
       <div style="min-inline-size:0;">
         <div class="brand-title-row">
           <h1 class="brand-title">Rezeptkarten Studio</h1>
-          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.8.6</button>
+          <button type="button" class="version-pill" id="appVersion" title="Release Notes &amp; Updates anzeigen" aria-haspopup="dialog">v1.9.0</button>
         </div>
         <div class="brand-sub">12 × 8 cm Querformat · Weisser Druckhintergrund</div>
       </div>
@@ -70,34 +70,62 @@
     </button>
 
     <div class="topbar-actions" id="topbarActions">
-      <button type="button" class="btn" id="btnNewCard">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Neues Rezept
+      <button type="button" class="btn" id="btnOpenRecipes" title="Gespeicherte &amp; Repo-Rezepte öffnen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Rezepte</span>
+        <span class="nav-count-badge nav-count-badge-accent" id="collectionCount">1</span>
       </button>
-      <button type="button" class="btn" id="btnOpenImport">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        Import / AI-Link
-      </button>
-      <button type="button" class="btn" id="btnOpenShare">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        Teilen
-      </button>
-      <button type="button" class="btn" id="btnSaveCard">
+      <button type="button" class="btn" id="btnSaveCard" title="Aktuelles Rezept lokal speichern">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Speichern
+        <span>Speichern</span>
       </button>
-      <button type="button" class="btn" id="btnOpenShopping">
+      <button type="button" class="btn" id="btnOpenShopping" title="Einkaufsliste öffnen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        Einkaufsliste
+        <span>Einkaufsliste</span>
         <span class="nav-count-badge" id="shoppingCountBadge" hidden>0</span>
       </button>
-      <button type="button" class="btn" id="btnOpenExport">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Export (.md / PNG)
-      </button>
-      <button type="button" class="btn btn-primary" id="btnOpenPrint">
+
+      <div class="more-menu-wrap">
+        <button type="button" class="btn more-menu-trigger" id="btnMoreMenu" popovertarget="moreMenuPopover" aria-controls="moreMenuPopover" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          <span>Mehr</span>
+          <svg class="more-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="moreMenuPopover" class="more-menu-popover" popover="auto" aria-label="Weitere Aktionen">
+          <button type="button" class="more-menu-item" id="btnNewCard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span class="more-menu-item-text">
+              <span class="more-menu-item-title">Neues Rezept</span>
+              <span class="more-menu-item-desc">Leere Rezeptkarte starten</span>
+            </span>
+          </button>
+          <button type="button" class="more-menu-item" id="btnOpenImport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span class="more-menu-item-text">
+              <span class="more-menu-item-title">Import / AI-Link</span>
+              <span class="more-menu-item-desc">Bookmarklet, AI-Prompt oder Text</span>
+            </span>
+          </button>
+          <button type="button" class="more-menu-item" id="btnOpenShare">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span class="more-menu-item-text">
+              <span class="more-menu-item-title">Teilen</span>
+              <span class="more-menu-item-desc">Direkt-Link zur Karte erstellen</span>
+            </span>
+          </button>
+          <button type="button" class="more-menu-item" id="btnOpenExport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="more-menu-item-text">
+              <span class="more-menu-item-title">Export (.md / PNG)</span>
+              <span class="more-menu-item-desc">Markdown fürs Repo &amp; 300 DPI</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btnOpenPrint" title="Drucken / PDF">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        Drucken / PDF
+        <span>Drucken</span>
       </button>
     </div>
   </header>
@@ -222,10 +250,9 @@
 
     <!-- RIGHT: EDITOR PANEL -->
     <aside class="editor-pane" aria-label="Rezept bearbeiten">
-      <div class="editor-tabs" role="tablist" aria-label="Editor-Bereiche">
-        <button type="button" class="editor-tab" role="tab" id="tabBtnFront" aria-selected="true" aria-controls="panelFront">1. Vorderseite</button>
-        <button type="button" class="editor-tab" role="tab" id="tabBtnBack" aria-selected="false" aria-controls="panelBack">2. Rückseite</button>
-        <button type="button" class="editor-tab" role="tab" id="tabBtnCollection" aria-selected="false" aria-controls="panelCollection">3. Rezepte (<span id="collectionCount">1</span>)</button>
+      <div class="editor-tabs" role="tablist" aria-label="Karten-Seite bearbeiten">
+        <button type="button" class="editor-tab" role="tab" id="tabBtnFront" data-editor-tab="front" aria-selected="true" tabindex="0">Vorderseite</button>
+        <button type="button" class="editor-tab" role="tab" id="tabBtnBack" data-editor-tab="back" aria-selected="false" tabindex="-1">Rückseite</button>
       </div>
 
       <div class="editor-scroll">
@@ -375,45 +402,62 @@
           </div>
         </div>
 
-        <!-- TAB 3: REPO & LOCAL COLLECTION -->
-        <div class="tab-panel" id="panelCollection" role="tabpanel" aria-labelledby="tabBtnCollection" hidden>
-          <div class="collection-search-wrap">
-            <label for="inputCollectionSearch" class="visually-hidden">Rezepte durchsuchen</label>
-            <input type="search" id="inputCollectionSearch" class="input" placeholder="Rezepte oder Zutaten durchsuchen…" autocomplete="off">
-          </div>
-
-          <div class="form-section">
-            <div class="section-head">
-              <h2 class="section-title">Repo-Rezepte (<code>recipes/*.md</code>)</h2>
-              <div style="display:flex; gap:0.35rem;">
-                <button type="button" class="btn btn-sm" id="btnReloadRepo">Neu laden</button>
-                <button type="button" class="btn btn-sm" id="btnImportMd">.md öffnen</button>
-                <input type="file" id="inputMdFile" accept=".md,text/markdown,text/plain" class="visually-hidden">
-              </div>
-            </div>
-            <div class="hint" style="margin-block-end:0.65rem;">
-              Lege exportierte <code>.md</code>-Dateien einfach im Ordner <code>recipes/</code> deines GitHub-Repos ab (Bilder unter <code>recipes/images/</code>) – sie erscheinen hier automatisch und sind im Druckdialog auswählbar.
-            </div>
-            <div class="collection-list" id="repoRecipeList">
-              <div class="hint">Lade Rezepte aus dem Repository...</div>
-            </div>
-          </div>
-
-          <div class="form-section">
-            <div class="section-head">
-              <h2 class="section-title">Lokale Karten (Browser)</h2>
-              <div style="display:flex; gap:0.35rem;">
-                <button type="button" class="btn btn-sm" id="btnExportJson">JSON-Backup</button>
-                <button type="button" class="btn btn-sm" id="btnImportJson">Laden</button>
-                <input type="file" id="inputJsonFile" accept="application/json" class="visually-hidden">
-              </div>
-            </div>
-            <div class="collection-list" id="collectionList"></div>
-          </div>
-        </div>
       </div>
     </aside>
   </main>
+
+  <!-- ================= RECIPES COLLECTION DIALOG ================= -->
+  <dialog id="recipesDialog" class="dialog-wide dialog-recipes" closedby="any" aria-labelledby="recipesDialogTitle">
+    <div class="dialog-header">
+      <div>
+        <h1 id="recipesDialogTitle">Rezepte</h1>
+        <div class="hint" id="recipesSummary" style="margin-block-start:0.15rem;">Repo-Rezepte &amp; lokal gespeicherte Karten</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-dialog="recipesDialog" aria-label="Rezepte schliessen">✕</button>
+    </div>
+    <div class="dialog-body recipes-dialog-body">
+      <div class="collection-search-wrap">
+        <label for="inputCollectionSearch" class="visually-hidden">Rezepte durchsuchen</label>
+        <input type="search" id="inputCollectionSearch" class="input" placeholder="Rezepte oder Zutaten durchsuchen…" autocomplete="off">
+      </div>
+
+      <div class="form-section">
+        <div class="section-head">
+          <h2 class="section-title">Repo-Rezepte (<code>recipes/*.md</code>)</h2>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnReloadRepo">Neu laden</button>
+            <button type="button" class="btn btn-sm" id="btnImportMd">.md öffnen</button>
+            <input type="file" id="inputMdFile" accept=".md,text/markdown,text/plain" class="visually-hidden">
+          </div>
+        </div>
+        <div class="hint" style="margin-block-end:0.65rem;">
+          Lege exportierte <code>.md</code>-Dateien einfach im Ordner <code>recipes/</code> deines GitHub-Repos ab (Bilder unter <code>recipes/images/</code>) – sie erscheinen hier automatisch und sind im Druckdialog auswählbar.
+        </div>
+        <div class="collection-list" id="repoRecipeList">
+          <div class="hint">Lade Rezepte aus dem Repository...</div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-head">
+          <h2 class="section-title">Lokale Karten (Browser)</h2>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnExportJson">JSON-Backup</button>
+            <button type="button" class="btn btn-sm" id="btnImportJson">Laden</button>
+            <input type="file" id="inputJsonFile" accept="application/json" class="visually-hidden">
+          </div>
+        </div>
+        <div class="collection-list" id="collectionList"></div>
+      </div>
+    </div>
+    <div class="dialog-footer recipes-dialog-footer">
+      <button type="button" class="btn btn-primary" id="btnNewCardFromDialog" style="margin-inline-end:auto;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Neues Rezept
+      </button>
+      <button type="button" class="btn" data-close-dialog="recipesDialog" autofocus>Schliessen</button>
+    </div>
+  </dialog>
 
   <!-- ================= IMPORT & AI-LINK DIALOG (100% STATIC / GITHUB PAGES) ================= -->
   <dialog id="importDialog" closedby="any" aria-labelledby="importDialogTitle">
@@ -775,7 +819,7 @@
           <h2 class="section-title">Markdown fürs GitHub-Repo (<code>recipes/*.md</code>)</h2>
         </div>
         <div class="hint" style="margin-block-end:0.7rem;">
-          Speichere die exportierte <code>.md</code>-Datei im Ordner <code>recipes/</code> deines Repos (und das dazugehörige Foto unter <code>recipes/images/</code>). Nach dem Push erscheint das Rezept automatisch in der App unter «3. Rezepte» und im Druckdialog.
+          Speichere die exportierte <code>.md</code>-Datei im Ordner <code>recipes/</code> deines Repos (und das dazugehörige Foto unter <code>recipes/images/</code>). Nach dem Push erscheint das Rezept automatisch in der App unter «Rezepte» im Menü und im Druckdialog.
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap:0.55rem;">
           <button type="button" class="btn btn-primary" id="btnDownloadMd">Markdown (.md)</button>
@@ -849,7 +893,7 @@
       <div class="update-panel">
         <div class="update-panel-head">
           <span class="section-title">App-Update &amp; Safari-Cache</span>
-          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.8.6</span>
+          <span class="update-status" id="updateStatusText" role="status" aria-live="polite">Installierte Version: v1.9.0</span>
         </div>
         <div class="update-panel-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btnApplyUpdateDialog" hidden>Jetzt aktualisieren</button>
@@ -931,6 +975,6 @@
   <!-- STATUS TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js?v=1.8.6"></script>
+  <script type="module" src="js/app.js?v=1.9.0"></script>
 </body>
 </html>
