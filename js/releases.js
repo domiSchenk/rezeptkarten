@@ -3,6 +3,15 @@ import { $ } from './state.js';
 
 export const RELEASE_NOTES = [
   {
+    version: 'v1.8.4',
+    kind: 'Patch',
+    title: 'Höherer Druckkontrast für Rahmen, Linien, Punkte & Zutaten-Box',
+    changes: [
+      'Kartenfarben für besseren Druckkontrast (auch auf kontrastschwachen Druckern) im warmen Editorial-Stil vertieft: Zutaten-Kopfzeile (#dac7ae), äusserer Rahmen vorne & hinten (#a69074, leicht kräftiger), Zutaten- & Spalten-Trennlinien (#9c8568), Schritt-Trennlinien (#a48e72) sowie Schritt-Kreise 1, 2, 3 und Zutaten-Punkte (#856a49, Punkte leicht vergrössert).',
+      'Druck-Stylesheet (@media print) und 300-DPI-PNG-Export verwenden abgestimmte Linienbreiten, damit keine feinen Trennlinien beim Drucken verschluckt werden.'
+    ]
+  },
+  {
     version: 'v1.8.3',
     kind: 'Patch',
     title: 'Swissmilk- & Schema.org-Microdata-Import behoben',

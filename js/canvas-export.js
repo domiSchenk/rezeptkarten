@@ -112,8 +112,8 @@ export async function renderFrontCanvas300Dpi(recipe, settings) {
     ctx.lineTo(photoW, H - inset);
     ctx.stroke();
 
-    ctx.strokeStyle = '#e5dccf';
-    ctx.lineWidth = 0.2 * cqi;
+    ctx.strokeStyle = '#a69074';
+    ctx.lineWidth = 0.28 * cqi;
     ctx.beginPath();
     ctx.moveTo(photoW, inset);
     ctx.lineTo(W - inset, inset);
@@ -141,8 +141,8 @@ export async function renderFrontCanvas300Dpi(recipe, settings) {
 
   // Accent rule
   y += 1.3 * cqi;
-  ctx.fillStyle = '#b49b7c';
-  ctx.fillRect(x0, y, rightW, 0.22 * cqi);
+  ctx.fillStyle = '#856a49';
+  ctx.fillRect(x0, y, rightW, 0.26 * cqi);
   y += 2.2 * cqi;
 
   // Ingredients block (borderless, matching reference)
@@ -153,12 +153,12 @@ export async function renderFrontCanvas300Dpi(recipe, settings) {
   if (!settings.minimalInk) {
     ctx.save();
     drawRoundedRectPath(ctx, x0, y, rightW, headerH, radius);
-    ctx.fillStyle = '#f6efe6';
+    ctx.fillStyle = '#dac7ae';
     ctx.fill();
     ctx.restore();
   } else {
-    ctx.fillStyle = '#d6c8b6';
-    ctx.fillRect(x0, y + headerH - 0.18 * cqi, rightW, 0.18 * cqi);
+    ctx.fillStyle = '#9c8568';
+    ctx.fillRect(x0, y + headerH - 0.24 * cqi, rightW, 0.24 * cqi);
   }
 
   // Header text
@@ -167,7 +167,7 @@ export async function renderFrontCanvas300Dpi(recipe, settings) {
   ctx.font = `600 ${3.05 * cqi * fScale}px ${serif}`;
   ctx.fillText('Zutaten', x0 + headPadX, y + 1.35 * cqi);
   if (recipe.servings) {
-    ctx.fillStyle = '#4c433a';
+    ctx.fillStyle = '#453c33';
     ctx.font = `400 ${1.92 * cqi * fScale}px ${sans}`;
     ctx.fillText(recipe.servings, x0 + headPadX, y + (1.35 + 3.25 * fScale) * cqi);
   }
@@ -182,8 +182,8 @@ export async function renderFrontCanvas300Dpi(recipe, settings) {
   for (const item of recipe.ingredients) {
     if (item.divider) {
       iy += 0.35 * cqi * fScale;
-      ctx.fillStyle = '#d6c8b6';
-      ctx.fillRect(x0 + 1.6 * cqi, Math.round(iy), rightW - 3.2 * cqi, 2);
+      ctx.fillStyle = '#9c8568';
+      ctx.fillRect(x0 + 1.6 * cqi, Math.round(iy), rightW - 3.2 * cqi, 3);
       iy += 0.85 * cqi * fScale;
       continue;
     }
@@ -229,8 +229,8 @@ export async function renderBackCanvas300Dpi(recipe, settings) {
 
   if (settings.showFrame !== false) {
     const inset = 2.1 * cqi;
-    ctx.strokeStyle = '#e5dccf';
-    ctx.lineWidth = 0.2 * cqi;
+    ctx.strokeStyle = '#a69074';
+    ctx.lineWidth = 0.28 * cqi;
     ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
   }
 
@@ -245,8 +245,8 @@ export async function renderBackCanvas300Dpi(recipe, settings) {
   const rightW = W - padX - rightX;
 
   // Vertical hairline divider
-  ctx.fillStyle = '#d6c8b6';
-  ctx.fillRect(Math.round(divX), Math.round(y), 2, Math.round(colBottom - y));
+  ctx.fillStyle = '#9c8568';
+  ctx.fillRect(Math.round(divX), Math.round(y), 4, Math.round(colBottom - y));
 
   // Left column: Zutaten (ohne Menge) — heading always constant size
   ctx.textBaseline = 'top';
@@ -261,20 +261,20 @@ export async function renderBackCanvas300Dpi(recipe, settings) {
   for (const item of backItems) {
     if (item.divider) {
       ly += 0.34 * cqi * biScale * biScale;
-      ctx.fillStyle = '#d6c8b6';
-      ctx.fillRect(padX, Math.round(ly), leftW, 2);
+      ctx.fillStyle = '#9c8568';
+      ctx.fillRect(padX, Math.round(ly), leftW, 3);
       ly += 0.68 * cqi * biScale * biScale;
       continue;
     }
     // Warm taupe dot
-    ctx.fillStyle = '#b49b7c';
+    ctx.fillStyle = '#856a49';
     ctx.beginPath();
-    ctx.arc(padX + 0.35 * cqi * biScale, ly + backIngSize * 0.56, 0.32 * cqi * biScale, 0, Math.PI * 2);
+    ctx.arc(padX + 0.41 * cqi * biScale, ly + backIngSize * 0.56, 0.41 * cqi * biScale, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#4c433a';
+    ctx.fillStyle = '#453c33';
     ctx.font = `400 ${backIngSize}px ${sans}`;
-    const textOffset = 1.45 * cqi * biScale;
+    const textOffset = 1.65 * cqi * biScale;
     const lines = wrapCanvasLines(ctx, item.name, leftW - textOffset);
     lines.forEach((l, li) => {
       ctx.fillText(l, padX + textOffset, ly + li * backIngSize * 1.2);
@@ -297,7 +297,7 @@ export async function renderBackCanvas300Dpi(recipe, settings) {
     // Badge circle + ink-bounding-box centered numeral
     const cx = rightX + badgeD / 2;
     const cy = ry + badgeD / 2;
-    ctx.fillStyle = '#b49b7c';
+    ctx.fillStyle = '#856a49';
     ctx.beginPath();
     ctx.arc(cx, cy, badgeD / 2, 0, Math.PI * 2);
     ctx.fill();
@@ -326,8 +326,8 @@ export async function renderBackCanvas300Dpi(recipe, settings) {
     ry += blockH + 1.25 * cqi * bScale;
 
     if (idx < recipe.steps.length - 1) {
-      ctx.fillStyle = '#e2d8c9';
-      ctx.fillRect(rightX, Math.round(ry), rightW, 2);
+      ctx.fillStyle = '#a48e72';
+      ctx.fillRect(rightX, Math.round(ry), rightW, 3);
       ry += 1.3 * cqi * bScale;
     }
   });

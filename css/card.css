@@ -14,13 +14,14 @@
   --back-scale: 1;
   --back-ing-scale: 1;
   --back-steps-scale: 1;
-  --card-accent: #b49b7c;
-  --card-line: #d6c8b6;
-  --card-frame: #e5dccf;
-  --card-sand: #f6efe6;
+  --card-accent: #856a49;
+  --card-line: #9c8568;
+  --card-step-line: #a48e72;
+  --card-frame: #a69074;
+  --card-sand: #dac7ae;
   --card-olive: #82835e;
   --card-ink: #231f1a;
-  --card-ink-soft: #4c433a;
+  --card-ink-soft: #453c33;
 }
 
 .recipe-card.minimal-ink {
@@ -131,9 +132,9 @@
   inset-block: 2.1cqi;
   inset-inline-start: 43.5%;
   inset-inline-end: 2.1cqi;
-  border-block-start: 0.2cqi solid var(--card-frame);
-  border-block-end: 0.2cqi solid var(--card-frame);
-  border-inline-end: 0.2cqi solid var(--card-frame);
+  border-block-start: 0.28cqi solid var(--card-frame);
+  border-block-end: 0.28cqi solid var(--card-frame);
+  border-inline-end: 0.28cqi solid var(--card-frame);
   pointer-events: none;
   z-index: 2;
 }
@@ -167,7 +168,7 @@
 }
 
 .editorial-rule {
-  block-size: 0.22cqi;
+  block-size: 0.26cqi;
   background: var(--card-accent);
   margin-block: calc(1.4cqi * var(--front-scale)) calc(1.9cqi * var(--front-scale));
   flex-shrink: 0;
@@ -258,7 +259,7 @@
 .card-frame-back {
   position: absolute;
   inset: 2.1cqi;
-  border: 0.2cqi solid var(--card-frame);
+  border: 0.28cqi solid var(--card-frame);
   pointer-events: none;
   z-index: 2;
 }
@@ -317,12 +318,12 @@
 }
 
 .back-ing-dot {
-  inline-size: calc(0.65cqi * var(--back-ing-scale));
-  block-size: calc(0.65cqi * var(--back-ing-scale));
+  inline-size: calc(0.82cqi * var(--back-ing-scale));
+  block-size: calc(0.82cqi * var(--back-ing-scale));
   border-radius: 50%;
   background: var(--card-accent);
   flex-shrink: 0;
-  transform: translateY(calc(-0.22cqi * var(--back-ing-scale)));
+  transform: translateY(calc(-0.18cqi * var(--back-ing-scale)));
 }
 
 .back-ing-divider {
@@ -362,7 +363,7 @@
   column-gap: 1.85cqi;
   align-items: start;
   padding-block: calc(1.2cqi * var(--back-steps-scale) * var(--back-steps-scale));
-  border-block-end: 1px solid #e2d8c9;
+  border-block-end: 1px solid var(--card-step-line);
 }
 
 .step-item:first-child {

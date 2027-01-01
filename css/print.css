@@ -73,6 +73,23 @@
     max-width: none !important;
   }
 
+  .ing-divider,
+  .back-ing-divider {
+    border-block-start-width: 0.32mm;
+  }
+
+  .recipe-card.minimal-ink .ingredients-header {
+    border-block-end-width: 0.32mm;
+  }
+
+  .back-vdivider {
+    border-inline-start-width: 0.35mm;
+  }
+
+  .step-item:not(:last-child) {
+    border-block-end-width: 0.32mm;
+  }
+
   .test-print-card {
     background: #ffffff !important;
     display: block;
